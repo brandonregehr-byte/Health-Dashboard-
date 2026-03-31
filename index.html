@@ -1,425 +1,932 @@
 <!DOCTYPE html>
-<html lang="en">
+
+<html l
+    ang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Brandon — Health Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>Brandon — Health</title>
 <style>
+  /* ─────────────────────────────────────────
+     APPLE DESIGN SYSTEM
+     Dark mode · SF Pro · iOS 17 language
+  ───────────────────────────────────────── */
   :root {
-    --bg: #0a0a0a;
-    --surface: #111;
-    --surface2: #161616;
-    --border: #1e1e1e;
-    --text: #e0dbd0;
-    --muted: #666;
-    --dim: #333;
-    --red: #e8562a;
-    --blue: #2a8ae8;
-    --green: #2ab85a;
-    --gold: #e8a02a;
-    --purple: #8a2ae8;
-    --pink: #e82a7a;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body { background: var(--bg); color: var(--text); font-family: Georgia, serif; min-height: 100vh; }
+    /* iOS Dark Mode System Colors */
+    --sys-bg:           #000000;
+    --sys-bg2:          #1c1c1e;
+    --sys-bg3:          #2c2c2e;
+    --sys-bg4:          #3a3a3c;
+    --sys-grouped-bg:   #000000;
+    --sys-grouped-sec:  #1c1c1e;
+    --sys-grouped-ter:  #2c2c2e;
+    --sys-fill:         rgba(120,120,128,0.36);
+    --sys-fill2:        rgba(120,120,128,0.32);
+    --sys-fill3:        rgba(118,118,128,0.24);
+    --sys-fill4:        rgba(116,116,128,0.18);
+    --sys-separator:    rgba(84,84,88,0.65);
+    --sys-sep-opaque:   #38383a;
 
-  /* NAV TABS */
-  .main-tabs { display: flex; background: #0f0f0f; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
-  .main-tab { flex: 1; padding: 14px 8px; text-align: center; cursor: pointer; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid transparent; transition: all 0.2s; }
-  .main-tab.active { color: var(--red); border-bottom-color: var(--red); }
+```
+/* iOS Dark Mode Label Colors */
+--label:            #ffffff;
+--label2:           rgba(235,235,245,0.6);
+--label3:           rgba(235,235,245,0.3);
+--label4:           rgba(235,235,245,0.18);
 
-  /* PAGES */
-  .page { display: none; padding: 20px 14px 40px; }
-  .page.active { display: block; }
+/* iOS System Accent Colors */
+--blue:             #0a84ff;
+--green:            #30d158;
+--red:              #ff453a;
+--orange:           #ff9f0a;
+--yellow:           #ffd60a;
+--teal:             #40c8e0;
+--indigo:           #5e5ce6;
+--purple:           #bf5af2;
+--pink:             #ff375f;
+--mint:             #99efce;
 
-  /* SECTION HEADERS */
-  .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; margin-top: 24px; }
-  .section-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-  .section-title { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; }
-  .section-line { flex: 1; height: 1px; background: var(--border); }
+/* Typography */
+--font: -apple-system, 'SF Pro Text', 'SF Pro Display',
+        BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+--font-round: 'SF Pro Rounded', -apple-system, sans-serif;
 
-  /* CARDS */
-  .card-group { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 6px; }
-  .card-header-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0; background: var(--surface2); padding: 8px 14px; border-bottom: 1px solid var(--border); }
-  .col-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--dim); }
+/* Spacing & Shape */
+--tap:      44px;
+--r-card:   12px;
+--r-btn:    10px;
+--r-full:   100px;
+--sheet-r:  20px;
+```
 
-  .supp-row { padding: 14px; border-bottom: 1px solid #141414; cursor: pointer; }
-  .supp-row:last-child { border-bottom: none; }
-  .supp-row.open { background: var(--surface2); }
-  .supp-name { font-size: 14px; color: var(--text); line-height: 1.3; }
-  .supp-flag { font-size: 10px; margin-top: 3px; letter-spacing: 0.3px; }
-  .supp-meta { display: flex; gap: 12px; margin-top: 6px; flex-wrap: wrap; }
-  .supp-dose { font-size: 12px; color: #aaa; }
-  .supp-price { font-size: 12px; color: #aaa; }
-  .supp-brand-link { font-size: 12px; text-decoration: none; border-bottom: 1px dotted; }
-  .expand-panel { background: #0d0d0d; padding: 14px; border-top: 1px solid #141414; }
-  .expand-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
-  .expand-text { font-size: 13px; color: #bbb; line-height: 1.75; }
-  .expand-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+}
 
-  /* WORKOUT DAY TABS */
-  .day-tabs { display: flex; overflow-x: auto; gap: 0; background: #0f0f0f; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 20px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-  .day-tabs::-webkit-scrollbar { display: none; }
-  .day-tab { flex-shrink: 0; padding: 12px 16px; cursor: pointer; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid transparent; transition: all 0.2s; text-align: center; }
-  .day-tab .day-name { font-size: 9px; color: var(--dim); margin-bottom: 2px; display: block; }
-  .day-tab.active { border-bottom-color: currentColor; }
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+font-family: var(–font);
+font-size: 17px;
+line-height: 1.47059;
+background: var(–sys-grouped-bg);
+color: var(–label);
+min-height: 100vh;
+min-height: -webkit-fill-available;
+-webkit-tap-highlight-color: transparent;
+overscroll-behavior-y: none;
+-webkit-font-smoothing: antialiased;
+}
+button, input, textarea, a {
+-webkit-tap-highlight-color: transparent;
+font-family: var(–font);
+}
+input, textarea { -webkit-appearance: none; }
 
-  /* WORKOUT DAY */
-  .day-content { display: none; }
-  .day-content.active { display: block; }
-  .day-hero { margin-bottom: 20px; }
-  .day-label-big { font-size: 32px; font-weight: normal; letter-spacing: 1px; }
-  .day-sublabel { font-size: 13px; color: var(--muted); margin-top: 4px; }
-  .day-focus { margin-top: 12px; padding: 12px 14px; background: var(--surface); border-radius: 0 6px 6px 0; font-size: 13px; color: #999; line-height: 1.7; }
-  .day-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 16px 0; }
-  .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 12px 8px; text-align: center; }
-  .stat-val { font-size: 18px; }
-  .stat-label { font-size: 9px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; }
+/* ── TAB BAR (iOS-style bottom-ish sticky top) ── */
+.main-tabs {
+position: sticky; top: 0; z-index: 200;
+display: flex;
+background: rgba(28,28,30,0.82);
+backdrop-filter: saturate(180%) blur(20px);
+-webkit-backdrop-filter: saturate(180%) blur(20px);
+border-bottom: 0.5px solid var(–sys-separator);
+padding-top: env(safe-area-inset-top, 0);
+}
+.main-tab {
+flex: 1;
+min-height: var(–tap);
+padding: 8px 4px 10px;
+display: flex; flex-direction: column;
+align-items: center; justify-content: center;
+gap: 3px;
+cursor: pointer;
+color: var(–label3);
+border: none; background: none;
+transition: color 0.2s;
+touch-action: manipulation;
+-webkit-user-select: none;
+}
+.main-tab .tab-icon { font-size: 22px; line-height: 1; }
+.main-tab .tab-label {
+font-size: 10px; font-weight: 500;
+letter-spacing: -0.1px;
+}
+.main-tab.active { color: var(–blue); }
+.main-tab:active { opacity: 0.5; transition: opacity 0s; }
 
-  .ex-row { padding: 14px; border-bottom: 1px solid #141414; cursor: pointer; }
-  .ex-row:last-child { border-bottom: none; }
-  .ex-row.open { background: var(--surface2); }
-  .ex-name { font-size: 14px; color: var(--text); line-height: 1.3; }
-  .ex-flag { font-size: 10px; margin-top: 3px; }
-  .ex-meta { display: flex; gap: 10px; margin-top: 7px; flex-wrap: wrap; align-items: center; }
-  .ex-sets { font-size: 12px; color: #aaa; }
-  .ex-reps { font-size: 12px; color: #aaa; }
-  .eq-badge { font-size: 10px; padding: 2px 8px; border-radius: 3px; background: #1a1a1a; }
+/* ── PAGES ── */
+.page { display: none; padding-bottom: calc(32px + env(safe-area-inset-bottom, 0)); }
+.page.active { display: block; }
 
-  /* LEGEND */
-  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
-  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--muted); }
-  .legend-dot { width: 7px; height: 7px; border-radius: 50%; }
+/* ── PAGE HEADER (Large Title style) ── */
+.page-header {
+padding: 16px 16px 8px;
+}
+.page-title {
+font-size: 34px;
+font-weight: 700;
+letter-spacing: 0.37px;
+color: var(–label);
+line-height: 1.12;
+}
+.page-sub {
+font-size: 13px;
+color: var(–label3);
+margin-top: 4px;
+letter-spacing: -0.08px;
+}
+.cost-badge {
+display: inline-flex; align-items: center;
+background: var(–sys-fill4);
+border-radius: var(–r-full);
+padding: 5px 12px; margin-top: 10px;
+font-size: 13px; font-weight: 500;
+color: var(–label2);
+}
+.cost-badge strong { color: var(–orange); }
 
-  /* RULES BOX */
-  .rules-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-top: 20px; }
-  .rules-title { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--dim); margin-bottom: 12px; }
-  .rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: 11px; color: var(--muted); line-height: 1.8; }
+/* ── INSET GROUPED SECTIONS (iOS Settings style) ── */
+.section-header {
+padding: 0 16px 6px;
+margin-top: 22px;
+}
+.section-title {
+font-size: 13px;
+font-weight: 400;
+letter-spacing: -0.08px;
+color: var(–label3);
+text-transform: uppercase;
+padding-left: 0;
+}
+.section-line { display: none; }
+.section-dot { display: none; }
 
-  /* ACTION ITEMS */
-  .actions-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-top: 20px; }
-  .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; font-size: 12px; color: var(--muted); line-height: 1.8; }
+/* ── INSET CARD (iOS grouped inset style) ── */
+.card-group {
+margin: 0 16px 8px;
+background: var(–sys-grouped-sec);
+border-radius: var(–r-card);
+overflow: hidden;
+}
 
-  /* PAGE HEADER */
-  .page-header { margin-bottom: 8px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
-  .page-title { font-size: 22px; font-weight: normal; color: #f0ece4; letter-spacing: 0.5px; }
-  .page-sub { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.6; }
-  .cost-badge { display: inline-block; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 6px 12px; margin-top: 10px; font-size: 12px; color: #aaa; }
-  .cost-badge strong { color: var(--red); }
+/* ── SUPPLEMENT ROWS ── */
+.supp-row {
+position: relative;
+min-height: var(–tap);
+padding: 12px 52px 12px 16px;
+cursor: pointer;
+-webkit-user-select: none;
+transition: background 0.15s;
+}
+.supp-row + .supp-row {
+border-top: 0.5px solid var(–sys-separator);
+}
+.supp-row:active { background: var(–sys-fill4); transition: none; }
+.supp-row.open { background: var(–sys-grouped-ter); }
+.supp-row.taken { opacity: 0.4; }
+.supp-row.taken .supp-name {
+text-decoration: line-through;
+text-decoration-color: var(–green);
+}
 
-  /* CHEVRON */
-  .chevron { font-size: 14px; color: var(--dim); transition: transform 0.2s; float: right; margin-top: 2px; }
-  .open .chevron { transform: rotate(90deg); }
+.supp-name {
+font-size: 17px;
+font-weight: 400;
+color: var(–label);
+letter-spacing: -0.41px;
+line-height: 1.29;
+}
+.supp-flag {
+font-size: 12px;
+color: var(–red);
+margin-top: 2px;
+letter-spacing: -0.08px;
+}
+.supp-meta {
+display: flex; gap: 8px;
+margin-top: 5px; flex-wrap: wrap;
+align-items: center;
+}
+.supp-dose {
+font-size: 13px;
+color: var(–label2);
+font-weight: 400;
+letter-spacing: -0.08px;
+}
+.supp-price {
+font-size: 13px;
+color: var(–label3);
+}
+.supp-brand-link {
+font-size: 13px;
+color: var(–blue);
+text-decoration: none;
+font-weight: 400;
+}
 
-  @media (max-width: 400px) {
-    .expand-grid { grid-template-columns: 1fr; }
-    .rules-grid { grid-template-columns: 1fr; }
-    .actions-grid { grid-template-columns: 1fr; }
-    .day-stats { grid-template-columns: 1fr 1fr 1fr; }
-  }
+/* ── CHEVRON (iOS disclosure indicator) ── */
+.chevron {
+position: absolute;
+right: 16px; top: 50%;
+transform: translateY(-50%);
+width: 14px; height: 14px;
+color: var(–label4);
+pointer-events: none;
+transition: transform 0.22s cubic-bezier(0.4,0,0.2,1);
+font-style: normal;
+display: flex; align-items: center; justify-content: center;
+}
+.chevron::after {
+content: ‘’;
+display: block;
+width: 7px; height: 7px;
+border-right: 1.5px solid var(–label3);
+border-top: 1.5px solid var(–label3);
+transform: rotate(45deg) translate(-1px, 1px);
+transition: border-color 0.2s;
+}
+.open .chevron { transform: translateY(-50%) rotate(90deg); }
+.open .chevron::after { border-color: var(–label2); }
+
+/* ── CHECK BUTTON ── */
+.check-btn {
+position: absolute;
+right: 10px; top: 50%;
+transform: translateY(-50%);
+width: 28px; height: 28px;
+border-radius: 50%;
+border: 1.5px solid var(–sys-sep-opaque);
+background: transparent;
+display: flex; align-items: center; justify-content: center;
+font-size: 14px; font-weight: 700;
+color: transparent;
+cursor: pointer;
+z-index: 10;
+touch-action: manipulation;
+transition: all 0.2s cubic-bezier(0.4,0,0.2,1);
+}
+.check-btn:active { transform: translateY(-50%) scale(0.88); transition: transform 0.08s; }
+.check-btn.checked {
+background: var(–green);
+border-color: var(–green);
+color: #000;
+box-shadow: 0 0 0 3px rgba(48,209,88,0.2);
+}
+
+/* ── DAILY PROGRESS ── */
+.daily-progress {
+margin: 16px 16px 0;
+background: var(–sys-grouped-sec);
+border-radius: var(–r-card);
+padding: 14px 16px;
+display: flex; align-items: center; gap: 12px;
+}
+.progress-icon { font-size: 18px; flex-shrink: 0; }
+.progress-bar-wrap {
+flex: 1; height: 4px;
+background: var(–sys-fill3);
+border-radius: 2px; overflow: hidden;
+}
+.progress-bar-fill {
+height: 100%;
+background: var(–green);
+border-radius: 2px;
+transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+width: 0%;
+}
+.progress-text {
+font-size: 13px;
+color: var(–label2);
+white-space: nowrap;
+font-weight: 500;
+letter-spacing: -0.08px;
+}
+.reset-day-btn {
+font-size: 13px;
+color: var(–blue);
+background: none; border: none;
+cursor: pointer; padding: 4px 0;
+font-weight: 400;
+touch-action: manipulation;
+letter-spacing: -0.08px;
+}
+.reset-day-btn:active { opacity: 0.5; }
+
+/* ── EXPAND PANEL ── */
+.expand-panel {
+display: none;
+background: var(–sys-grouped-ter);
+border-top: 0.5px solid var(–sys-separator);
+padding: 14px 16px 16px;
+}
+.expand-label {
+font-size: 11px;
+font-weight: 600;
+letter-spacing: 0.07em;
+text-transform: uppercase;
+color: var(–label3);
+margin-bottom: 6px;
+}
+.expand-text {
+font-size: 15px;
+color: var(–label2);
+line-height: 1.6;
+letter-spacing: -0.24px;
+}
+.expand-grid { display: flex; flex-direction: column; gap: 16px; margin-bottom: 14px; }
+
+/* ── VIDEO BUTTON ── */
+.video-section { margin-top: 14px; }
+.video-btn {
+display: flex; align-items: center; gap: 12px;
+background: var(–sys-fill3);
+border-radius: var(–r-btn);
+padding: 12px 14px;
+text-decoration: none; width: 100%;
+min-height: var(–tap);
+touch-action: manipulation;
+transition: opacity 0.15s;
+}
+.video-btn:active { opacity: 0.6; }
+.video-btn-icon { font-size: 20px; flex-shrink: 0; }
+.video-btn-text { display: flex; flex-direction: column; gap: 2px; }
+.video-btn-title { font-size: 15px; font-weight: 400; color: var(–blue); letter-spacing: -0.24px; }
+.video-btn-sub { font-size: 12px; color: var(–label3); letter-spacing: -0.08px; }
+
+/* ── DAY TABS (iOS Segmented Control style) ── */
+.day-tabs {
+display: flex; overflow-x: auto;
+margin: 0 16px 16px;
+background: var(–sys-fill3);
+border-radius: 9px;
+padding: 2px;
+-webkit-overflow-scrolling: touch;
+scrollbar-width: none;
+}
+.day-tabs::-webkit-scrollbar { display: none; }
+.day-tab {
+flex-shrink: 0;
+padding: 6px 14px;
+min-height: 36px;
+cursor: pointer;
+font-size: 13px;
+font-weight: 500;
+letter-spacing: -0.08px;
+color: var(–label2);
+border-radius: 7px;
+display: flex; flex-direction: column;
+align-items: center; justify-content: center;
+touch-action: manipulation;
+transition: background 0.2s, color 0.2s;
+-webkit-user-select: none;
+}
+.day-tab .day-name {
+font-size: 9px;
+font-weight: 400;
+color: var(–label3);
+margin-bottom: 1px;
+display: block;
+letter-spacing: 0.02em;
+}
+.day-tab.active {
+background: var(–sys-grouped-sec);
+color: var(–label);
+box-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 1px 1px rgba(0,0,0,0.2);
+}
+.day-tab.active .day-name { color: var(–label2); }
+.day-tab:active { opacity: 0.7; }
+
+/* ── DAY CONTENT ── */
+.day-content { display: none; }
+.day-content.active { display: block; }
+
+.day-hero { padding: 16px 16px 8px; }
+.day-label-big {
+font-size: 34px;
+font-weight: 700;
+letter-spacing: 0.37px;
+line-height: 1.12;
+}
+.day-sublabel {
+font-size: 15px;
+color: var(–label2);
+margin-top: 4px;
+letter-spacing: -0.24px;
+}
+.day-focus {
+margin: 10px 16px 0;
+padding: 12px 14px;
+background: var(–sys-grouped-sec);
+border-radius: var(–r-card);
+font-size: 14px;
+color: var(–label2);
+line-height: 1.57;
+letter-spacing: -0.15px;
+border-left: 3px solid;
+}
+
+.day-stats {
+display: grid;
+grid-template-columns: 1fr 1fr 1fr;
+gap: 10px;
+margin: 14px 16px;
+}
+.stat-box {
+background: var(–sys-grouped-sec);
+border-radius: var(–r-card);
+padding: 14px 10px;
+text-align: center;
+}
+.stat-val {
+font-size: 22px;
+font-weight: 700;
+letter-spacing: 0.35px;
+}
+.stat-label {
+font-size: 10px;
+font-weight: 500;
+color: var(–label3);
+letter-spacing: 0.06em;
+text-transform: uppercase;
+margin-top: 3px;
+}
+
+/* ── EXERCISE ROWS ── */
+.ex-row {
+position: relative;
+min-height: var(–tap);
+padding: 12px 36px 12px 16px;
+cursor: pointer;
+-webkit-user-select: none;
+transition: background 0.15s;
+}
+.ex-row + .ex-row {
+border-top: 0.5px solid var(–sys-separator);
+}
+.ex-row:active { background: var(–sys-fill4); transition: none; }
+.ex-row.open { background: var(–sys-grouped-ter); }
+.ex-name {
+font-size: 16px;
+font-weight: 400;
+color: var(–label);
+line-height: 1.375;
+letter-spacing: -0.32px;
+padding-right: 4px;
+}
+.ex-flag {
+font-size: 12px;
+margin-top: 3px;
+letter-spacing: -0.08px;
+}
+.ex-meta {
+display: flex; gap: 6px;
+margin-top: 6px; flex-wrap: wrap;
+align-items: center;
+}
+.ex-sets, .ex-reps {
+font-size: 12px;
+color: var(–label2);
+font-weight: 500;
+background: var(–sys-fill3);
+border-radius: 5px;
+padding: 2px 7px;
+letter-spacing: -0.08px;
+}
+.eq-badge {
+font-size: 11px;
+font-weight: 500;
+padding: 2px 8px;
+border-radius: 5px;
+background: var(–sys-fill3);
+color: var(–label2);
+white-space: nowrap;
+letter-spacing: -0.08px;
+}
+.last-logged {
+font-size: 12px;
+color: var(–green);
+margin-top: 4px;
+font-weight: 400;
+letter-spacing: -0.08px;
+}
+
+/* ── WEIGHT LOG ── */
+.log-section {
+margin-top: 16px;
+border-top: 0.5px solid var(–sys-separator);
+padding-top: 16px;
+}
+.log-title {
+font-size: 11px;
+font-weight: 600;
+letter-spacing: 0.07em;
+text-transform: uppercase;
+color: var(–label3);
+margin-bottom: 12px;
+}
+.sets-grid { display: grid; gap: 10px; }
+.set-row { display: grid; grid-template-columns: 34px 1fr 1fr; gap: 8px; align-items: center; }
+.set-label {
+font-size: 13px;
+color: var(–label3);
+text-align: center;
+font-weight: 500;
+}
+.set-input {
+background: var(–sys-fill3);
+border: none;
+border-radius: 8px;
+color: var(–label);
+font-size: 16px;
+font-weight: 400;
+padding: 10px 8px;
+width: 100%;
+text-align: center;
+min-height: var(–tap);
+letter-spacing: -0.32px;
+transition: background 0.15s;
+}
+.set-input:focus {
+outline: none;
+background: var(–sys-fill2);
+}
+.set-input::placeholder { color: var(–label4); }
+.set-input-label {
+font-size: 11px;
+color: var(–label3);
+text-align: center;
+margin-bottom: 4px;
+font-weight: 500;
+letter-spacing: 0.03em;
+text-transform: uppercase;
+}
+.col-headers { display: grid; grid-template-columns: 34px 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+.notes-input {
+background: var(–sys-fill3);
+border: none;
+border-radius: 10px;
+color: var(–label);
+font-size: 16px;
+padding: 12px 14px;
+width: 100%;
+margin-top: 12px;
+resize: none;
+min-height: 70px;
+letter-spacing: -0.32px;
+line-height: 1.4;
+}
+.notes-input:focus { outline: none; background: var(–sys-fill2); }
+.notes-input::placeholder { color: var(–label4); }
+
+.save-btn {
+margin-top: 12px; width: 100%;
+padding: 14px;
+background: var(–green);
+border: none;
+border-radius: 12px;
+color: #000000;
+font-size: 17px;
+font-weight: 600;
+cursor: pointer;
+min-height: var(–tap);
+touch-action: manipulation;
+letter-spacing: -0.41px;
+transition: opacity 0.15s;
+}
+.save-btn:active { opacity: 0.7; }
+.save-confirm {
+display: none;
+text-align: center;
+font-size: 14px;
+color: var(–green);
+margin-top: 10px;
+font-weight: 500;
+letter-spacing: -0.15px;
+}
+
+/* ── HISTORY ── */
+.history-section {
+margin-top: 16px;
+border-top: 0.5px solid var(–sys-separator);
+padding-top: 14px;
+}
+.history-title {
+font-size: 11px;
+font-weight: 600;
+letter-spacing: 0.07em;
+text-transform: uppercase;
+color: var(–label3);
+margin-bottom: 10px;
+}
+.history-empty { font-size: 14px; color: var(–label3); font-style: normal; letter-spacing: -0.15px; }
+.history-entry {
+background: var(–sys-fill4);
+border-radius: 10px;
+padding: 11px 13px;
+margin-bottom: 8px;
+}
+.history-date {
+font-size: 12px;
+color: var(–label3);
+margin-bottom: 6px;
+font-weight: 500;
+letter-spacing: -0.08px;
+}
+.history-sets { display: flex; flex-wrap: wrap; gap: 6px; }
+.history-set {
+background: var(–sys-fill3);
+border-radius: 6px;
+padding: 3px 9px;
+font-size: 13px;
+color: var(–label2);
+font-weight: 400;
+letter-spacing: -0.08px;
+}
+.history-notes {
+font-size: 13px;
+color: var(–label3);
+margin-top: 6px;
+font-style: italic;
+letter-spacing: -0.08px;
+}
+.history-more {
+font-size: 14px;
+color: var(–blue);
+cursor: pointer;
+margin-top: 6px;
+display: inline-flex;
+align-items: center;
+min-height: 36px;
+font-weight: 400;
+letter-spacing: -0.15px;
+}
+
+/* ── LEGEND ── */
+.legend {
+display: flex; gap: 16px; flex-wrap: wrap;
+padding: 4px 16px 8px;
+}
+.legend-item {
+display: flex; align-items: center; gap: 5px;
+font-size: 12px;
+color: var(–label3);
+font-weight: 400;
+letter-spacing: -0.08px;
+}
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── RULES BOX ── */
+.rules-box {
+margin: 0 16px 16px;
+background: var(–sys-grouped-sec);
+border-radius: var(–r-card);
+padding: 16px;
+}
+.rules-title {
+font-size: 11px;
+font-weight: 600;
+letter-spacing: 0.07em;
+text-transform: uppercase;
+color: var(–label3);
+margin-bottom: 12px;
+}
+.rules-grid {
+display: flex; flex-direction: column; gap: 8px;
+font-size: 14px;
+color: var(–label2);
+line-height: 1.43;
+letter-spacing: -0.15px;
+}
+
+/* ── ACTIONS BOX ── */
+.actions-box {
+margin: 0 16px 16px;
+background: var(–sys-grouped-sec);
+border-radius: var(–r-card);
+padding: 16px;
+}
+.actions-grid {
+display: flex; flex-direction: column; gap: 8px;
+font-size: 14px;
+color: var(–label2);
+line-height: 1.43;
+letter-spacing: -0.15px;
+}
+
+/* ── LOG PAGE ── */
+.log-page-entry {
+margin: 0 16px 10px;
+background: var(–sys-grouped-sec);
+border-radius: var(–r-card);
+padding: 14px 16px;
+}
+.log-page-date {
+font-size: 12px;
+color: var(–label3);
+margin-bottom: 4px;
+font-weight: 500;
+text-transform: uppercase;
+letter-spacing: 0.05em;
+}
+.log-page-ex { margin-bottom: 10px; }
+.log-page-ex-name {
+font-size: 15px;
+color: var(–label);
+margin-bottom: 5px;
+font-weight: 400;
+letter-spacing: -0.24px;
+}
+.log-page-sets { display: flex; flex-wrap: wrap; gap: 6px; }
+.log-page-set {
+background: var(–sys-fill3);
+border-radius: 6px;
+padding: 3px 9px;
+font-size: 13px;
+color: var(–label2);
+letter-spacing: -0.08px;
+}
+.log-page-note {
+font-size: 13px;
+color: var(–label3);
+font-style: italic;
+margin-top: 4px;
+letter-spacing: -0.08px;
+}
+.log-empty {
+font-size: 17px;
+color: var(–label3);
+text-align: center;
+padding: 60px 32px;
+line-height: 1.47;
+letter-spacing: -0.41px;
+}
+.clear-btn {
+background: none; border: none;
+color: var(–red);
+font-size: 15px;
+padding: 6px 0;
+cursor: pointer;
+min-height: 36px;
+font-weight: 400;
+touch-action: manipulation;
+letter-spacing: -0.24px;
+}
+.clear-btn:active { opacity: 0.5; }
+
+/* ── CITATIONS ── */
+.cite-section {
+margin-top: 16px;
+border-top: 0.5px solid var(–sys-separator);
+padding-top: 14px;
+}
+.cite-label {
+font-size: 11px;
+font-weight: 600;
+letter-spacing: 0.07em;
+text-transform: uppercase;
+color: var(–label3);
+margin-bottom: 10px;
+}
+.cite-entry {
+background: var(–sys-fill4);
+border-radius: 10px;
+padding: 11px 13px;
+margin-bottom: 8px;
+}
+.cite-title {
+font-size: 13px;
+color: var(–label2);
+line-height: 1.46;
+margin-bottom: 4px;
+letter-spacing: -0.08px;
+}
+.cite-meta {
+font-size: 12px;
+color: var(–label3);
+line-height: 1.5;
+letter-spacing: -0.08px;
+}
+.cite-link {
+color: var(–blue);
+text-decoration: none;
+font-size: 13px;
+display: inline-flex; align-items: center;
+margin-top: 6px;
+min-height: 36px; padding: 2px 0;
+font-weight: 400;
+letter-spacing: -0.08px;
+}
+.cite-link:active { opacity: 0.5; }
+
+/* ── SAFE AREA ── */
+.main-tabs { padding-top: env(safe-area-inset-top, 0); }
+.page { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0)); }
 </style>
+
 </head>
 <body>
 
 <div class="main-tabs">
-  <div class="main-tab active" onclick="showPage('supplements')">💊 Supplements</div>
-  <div class="main-tab" onclick="showPage('workout')">🏋️ Workout</div>
+  <div class="main-tab active" onclick="showPage('supplements',this)"><span class="tab-icon">💊</span><span class="tab-label">Stack</span></div>
+  <div class="main-tab" onclick="showPage('workout',this)"><span class="tab-icon">🏋️</span><span class="tab-label">Workout</span></div>
+  <div class="main-tab" onclick="showPage('logpage',this)"><span class="tab-icon">📋</span><span class="tab-label">Log</span></div>
 </div>
 
-<!-- ═══════════════════════════ SUPPLEMENTS PAGE ═══════════════════════════ -->
-<div id="page-supplements" class="page active">
+<!-- ══════════════════════════════════════
+     SUPPLEMENTS
+══════════════════════════════════════ -->
+
+<div id="page-supplements" class="page active" style="padding-top:0">
   <div class="page-header">
     <div class="page-title">Full Supplement Stack</div>
-    <div class="page-sub">Sorted by time of day · Tap any row to expand · Based on MRI + bloodwork Aug 2025</div>
-    <div class="cost-badge">Est. monthly cost: <strong>~$175–225</strong> <span style="color:#444">excl. protein + creatine</span></div>
+    <div class="page-sub">Sorted by time of day · Tap row to expand · Based on MRI + bloodwork Aug 2025</div>
+    <div class="cost-badge">Est. monthly: <strong>~$175–225</strong> <span style="color:#444">excl. protein + creatine</span></div>
   </div>
 
-  <!-- PRE-WORKOUT -->
-  <div class="section-header">
-    <div class="section-dot" style="background:#e8562a"></div>
-    <div class="section-title" style="color:#e8562a">Pre-Workout</div>
-    <div class="section-line"></div>
+  <div class="daily-progress" id="supp-progress">
+    <div class="progress-icon">✦</div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="progress-text" id="progress-text">0 / 0 taken today</div>
+    <button class="reset-day-btn" onclick="resetDay()">Reset</button>
   </div>
+  <div class="section-header"><div class="section-dot" style="background:#e8562a"></div><div class="section-title" style="color:#e8562a">Pre-Workout</div><div class="section-line"></div></div>
   <div class="card-group">
-    <div class="supp-row" onclick="toggleRow(this)">
-      <span class="chevron">›</span>
+    <div class="supp-row" data-supp-id="collagen" onclick="toggleRow(this)"><button class="check-btn" onclick="toggleCheck(event,this,'collagen')" title="Mark as taken">✓</button><span class="chevron">›</span>
       <div class="supp-name">Collagen Peptides + Vitamin C</div>
-      <div class="supp-meta">
-        <span class="supp-dose">15g collagen + 50mg Vit C</span>
-        <a href="https://www.amazon.com/dp/B0BQ1KBX3Q" target="_blank" class="supp-brand-link" style="color:#e8562a" onclick="event.stopPropagation()">Momentous Collagen →</a>
-        <span class="supp-price">~$45 / 30 srv</span>
-      </div>
-      <div class="expand-panel" style="display:none">
-        <div class="expand-grid">
-          <div><div class="expand-label">Why</div><div class="expand-text">Clinically proven 30–60 min pre-workout window for collagen synthesis in tendons and ligaments. Directly addresses knee history and shoulder tendinosis. NSF Certified.</div></div>
-          <div><div class="expand-label">Notes</div><div class="expand-text">Mix into juice or water. Do NOT take with caffeine — wait 60 min after taking before drinking your energy drink or pre-workout. Take 45 min–2.5 hrs before training.</div></div>
-        </div>
-      </div>
+      <div class="supp-meta"><span class="supp-dose">15g + 50mg Vit C</span><a href="https://www.amazon.com/dp/B0BQ1KBX3Q" target="_blank" class="supp-brand-link" style="color:#e8562a" onclick="event.stopPropagation()">Momentous →</a><span class="supp-price">~$45/30srv</span></div>
+      <div class="expand-panel"><div class="expand-grid"><div><div class="expand-label">Why</div><div class="expand-text">30–60 min pre-workout window proven for collagen synthesis in tendons and ligaments. Addresses knee history and shoulder tendinosis.</div></div><div><div class="expand-label">Notes</div><div class="expand-text">Mix into juice. Do NOT take with caffeine — wait 60 min before energy drink. Effective 45 min–2.5 hrs before training.</div></div></div><div class="cite-section"><div class="cite-label">Primary Source</div><div class="cite-entry"><div class="cite-title">Vitamin C–enriched gelatin supplementation before intermittent activity augments collagen synthesis</div><div class="cite-meta">Shaw G et al. <em>Am J Clin Nutr.</em> 2017;105(1):136–143. PMID: 27852613</div><a class="cite-link" href="https://pubmed.ncbi.nlm.nih.gov/27852613/" target="_blank" onclick="event.stopPropagation()">View on PubMed →</a></div></div></div>
     </div>
+    <div class="supp-row" data-supp-id="preworkout" onclick="toggleRow(this)"><button class="check-btn" onclick="toggleCheck(event,this,'preworkout')" title="Mark as taken">✓</button><span class="chevron">›</span><div class="supp-name">Energy Drink / Pre-Workout</div><div class="supp-meta"><span class="supp-dose">1 serving (200mg caffeine)</span><span class="supp-dose" style="color:#555">Gorilla Mind Energy</span></div><div class="expand-panel"><div class="expand-grid"><div><div class="expand-label">Timing</div><div class="expand-text">Take 60 minutes after collagen peptides — caffeine blocks collagen synthesis if taken too close. The 60-min gap is non-negotiable for the collagen to work.</div></div><div><div class="expand-label">Caffeine</div><div class="expand-text">200mg per can confirmed. Your personal daily ceiling is ~370mg (4mg/kg at 93kg). 1 can = well within range. Do not exceed 2 cans in a day — that hits your absolute limit.</div></div><div><div class="expand-label">Notes</div><div class="expand-text">Avoid daily use — chronic caffeine elevates cortisol and directly suppresses testosterone. Cycle off 1–2 days per week minimum. Avoid after 2pm — protects sleep quality, which is when significant testosterone production occurs. On rest days skip entirely.</div></div></div></div></div>
   </div>
 
-  <!-- MORNING -->
-  <div class="section-header">
-    <div class="section-dot" style="background:#e8a02a"></div>
-    <div class="section-title" style="color:#e8a02a">Morning — With Breakfast</div>
-    <div class="section-line"></div>
-  </div>
+  <div class="section-header"><div class="section-dot" style="background:#2a8ae8"></div><div class="section-title" style="color:#2a8ae8">Post-Workout</div><div class="section-line"></div></div>
   <div class="card-group">
-
-    <div class="supp-row" onclick="toggleRow(this)">
-      <span class="chevron">›</span>
-      <div class="supp-name">Omega-3 Fish Oil (EPA+DHA)</div>
-      <div class="supp-flag" style="color:#c0392b">⚠️ GERD: Enteric-coated capsules only</div>
-      <div class="supp-meta">
-        <span class="supp-dose">3–4g EPA+DHA</span>
-        <a href="https://www.amazon.com/s?k=nordic+naturals+ultimate+omega" target="_blank" class="supp-brand-link" style="color:#e8a02a" onclick="event.stopPropagation()">Nordic Naturals Ultimate Omega →</a>
-        <span class="supp-price">~$35 / 60 softgels</span>
-      </div>
-      <div class="expand-panel" style="display:none">
-        <div class="expand-grid">
-          <div><div class="expand-label">Why</div><div class="expand-text">Highest priority from bloodwork: elevated triglycerides (215), low HDL (41), active shoulder bursitis. Clinical evidence for lowering triglycerides 20–30%.</div></div>
-          <div><div class="expand-label">Notes</div><div class="expand-text">Enteric-coated only — prevents fishy reflux and GERD irritation. Must take with food. This is your most important new supplement.</div></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="supp-row" onclick="toggleRow(this)">
-      <span class="chevron">›</span>
-      <div class="supp-name">Vitamin D3 5,000 IU + K2 100mcg</div>
-      <div class="supp-meta">
-        <span class="supp-dose">5,000 IU D3 / 100mcg MK-7</span>
-        <a href="https://www.amazon.com/s?k=thorne+vitamin+d3+k2" target="_blank" class="supp-brand-link" style="color:#e8a02a" onclick="event.stopPropagation()">Thorne D3 + K2 →</a>
-        <span class="supp-price">~$20 / 60 caps</span>
-      </div>
-      <div class="expand-panel" style="display:none">
-        <div class="expand-grid">
-          <div><div class="expand-label">Why</div><div class="expand-text">Bloodwork confirmed low-normal D3 at 38 ng/mL. Target 55–70. Supports testosterone, bone density (critical given bone graft history), and immune function. K2 directs calcium to bones.</div></div>
-          <div><div class="expand-label">Notes</div><div class="expand-text">Take with a fat-containing meal for best absorption. Retest D3 levels in 3 months. Goal is 55–70 ng/mL.</div></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="supp-row" onclick="toggleRow(this)">
-      <span class="chevron">›</span>
-      <div class="supp-name">Zinc Picolinate</div>
-      <div class="supp-meta">
-        <span class="supp-dose">30mg</span>
-        <a href="https://www.amazon.com/s?k=thorne+zinc+picolinate" target="_blank" class="supp-brand-link" style="color:#e8a02a" onclick="event.stopPropagation()">Thorne Zinc Picolinate →</a>
-        <span class="supp-price">~$15 / 60 caps</span>
-      </div>
-      <div class="expand-panel" style="display:none">
-        <div class="expand-grid">
-          <div><div class="expand-label">Why</div><div class="expand-text">Directly supports testosterone production. High-training athletes commonly have functional depletion. Also supports immune function and tissue repair.</div></div>
-          <div><div class="expand-label">Notes</div><div class="expand-text">Always take with food to avoid nausea. Space 1–2 hours away from creatine if possible.</div></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="supp-row" onclick="toggleRow(this)">
-      <span class="chevron">›</span>
-      <div class="supp-name">Ashwagandha KSM-66</div>
-      <div class="supp-meta">
-        <span class="supp-dose">600mg</span>
-        <a href="https://www.amazon.com/dp/B079K32QB6" target="_blank" class="supp-brand-link" style="color:#e8a02a" onclick="event.stopPropagation()">Nutricost KSM-66 →</a>
-        <span class="supp-price">~$20–25 / 60 caps</span>
-      </div>
-      <div class="expand-panel" style="display:none">
-        <div class="expand-grid">
-          <div><div class="expand-label">Why</div><div class="expand-text">Clinical trials show ~15–17% testosterone increase in resistance-trained men. Reduces cortisol — critical given daily energy drink use. Total T is 433 (low-normal for your age and training history).</div></div>
-          <div><div class="expand-label">Notes</div><div class="expand-text">Must be KSM-66 or Sensoril certified — not generic ashwagandha powder. Can take AM or PM. Consistent daily use required for effect.</div></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="supp-row" onclick="toggleRow(this)">
-      <span class="chevron">›</span>
-      <div class="supp-name">Berberine (AM dose)</div>
-      <div class="supp-flag" style="color:#c0392b">⚠️ GERD: Always with food</div>
-      <div class="supp-meta">
-        <span class="supp-dose">500mg</span>
-        <a href="https://www.amazon.com/dp/B009LI7VRC" target="_blank" class="supp-brand-link" style="color:#e8a02a" onclick="event.stopPropagation()">Thorne Berberine →</a>
-        <span class="supp-price">~$42 / 30 srv</span>
-      </div>
-      <div class="expand-panel" style="display:none">
-        <div class="expand-grid">
-          <div><div class="expand-label">Why</div><div class="expand-text">Added from bloodwork: triglycerides (215), LDL (111), non-HDL (154), ApoB (97). Addresses lipid metabolism and insulin sensitivity. Budget alternative: Toniiq Berberine HCl (~$25).</div></div>
-          <div><div class="expand-label">Notes</div><div class="expand-text">MUST be taken with food — causes significant GI distress on empty stomach. Split dosing (AM + dinner) maintains stable blood levels better than one large dose.</div></div>
-        </div>
-      </div>
-    </div>
-
+    <div class="supp-row" data-supp-id="protein" onclick="toggleRow(this)"><button class="check-btn" onclick="toggleCheck(event,this,'protein')" title="Mark as taken">✓</button><span class="chevron">›</span><div class="supp-name">Protein Shake</div><div class="supp-meta"><span class="supp-dose">50g post-workout</span><span class="supp-dose" style="color:#555">Current brand</span></div><div class="expand-panel"><div class="expand-grid"><div><div class="expand-label">Why</div><div class="expand-text">Post-workout protein synthesis window. Target 180–200g total protein per day across all meals.</div></div><div><div class="expand-label">Notes</div><div class="expand-text">Take immediately post-workout with creatine. Track total protein across the full day — the 50g shake is one piece of the puzzle.</div></div></div></div></div>
+    <div class="supp-row" data-supp-id="creatine" onclick="toggleRow(this)"><button class="check-btn" onclick="toggleCheck(event,this,'creatine')" title="Mark as taken">✓</button><span class="chevron">›</span><div class="supp-name">Creatine Monohydrate</div><div class="supp-meta"><span class="supp-dose">5g post-workout</span><a href="https://www.amazon.com/s?k=thorne+creatine+monohydrate" target="_blank" class="supp-brand-link" style="color:#2a8a4a" onclick="event.stopPropagation()">Thorne Creatine →</a><span class="supp-price">~$30/90srv</span></div><div class="expand-panel"><div class="expand-grid"><div><div class="expand-label">Why</div><div class="expand-text">Already in stack. Bloodwork confirms liver (ALT 18, AST 18) and kidney (GFR 101) handling it well.</div></div><div><div class="expand-label">Notes</div><div class="expand-text">Take with post-workout protein shake. On rest days, take with any meal — consistency matters most.</div></div></div></div></div>
   </div>
 
-  <!-- LARGEST MEAL -->
-  <div class="section-header">
-    <div class="section-dot" style="background:#2a8a4a"></div>
-    <div class="section-title" style="color:#2a8a4a">With Largest Meal</div>
-    <div class="section-line"></div>
-  </div>
+  <div class="section-header"><div class="section-dot" style="background:#e8a02a"></div><div class="section-title" style="color:#e8a02a">Breakfast</div><div class="section-line"></div></div>
   <div class="card-group">
+    <div class="supp-row" data-supp-id="berberine-am" onclick="toggleRow(this)"><button class="check-btn" onclick="toggleCheck(event,this,'berberine-am')" title="Mark as taken">✓</button><span class="chevron">›</span><div class="supp-name">Berberine (1st dose)</div><div class="supp-flag" style="color:#c0392b">⚠️ GERD: Take 20–30 min before breakfast</div><div class="supp-meta"><span class="supp-dose">500mg</span><a href="https://www.amazon.com/dp/B009LI7VRC" target="_blank" class="supp-brand-link" style="color:#e8a02a" onclick="event.stopPropagation()">Thorne Berberine →</a><span class="supp-price">~$42/30srv</span></div><div class="expand-panel"><div class="expand-grid"><div><div class="expand-label">Why</div><div class="expand-text">Bloodwork: triglycerides (215), LDL (111), ApoB (97). Lipid metabolism and insulin sensitivity. Note: potent hypoglycemic — discuss with physician given healthy glucose (HbA1c 5.2%).</div></div><div><div class="expand-label">Timing</div><div class="expand-text">Take 20–30 minutes before breakfast — berberine works by activating AMPK before glucose arrives, improving insulin sensitivity and lipid clearance. Do not take fasted long-term; the pre-meal window is the sweet spot.</div></div><div><div class="expand-label">Notes</div><div class="expand-text">Never pre-workout or fully fasted. Budget alt: Toniiq (~$25).</div></div></div><div class="cite-section"><div class="cite-label">Primary Source</div><div class="cite-entry"><div class="cite-title">Berberine: New Insights from Pharmacological Aspects to Clinical Evidences in the Management of Metabolic Disorders (AMPK activation, lipid & glucose regulation)</div><div class="cite-meta">Caliceti C et al. <em>Curr Med Chem.</em> 2016;23(14):1460–1476. PMID: 27063256</div><a class="cite-link" href="https://pubmed.ncbi.nlm.nih.gov/27063256/" target="_blank" onclick="event.stopPropagation()">View on PubMed →</a></div><div class="cite-entry" style="margin-top:6px"><div class="cite-title">Berberine in the treatment of type 2 diabetes mellitus: a systemic review and meta-analysis (comparable to metformin for glucose and lipids)</div><div class="cite-meta">Dong H et al. <em>Evid Based Complement Alternat Med.</em> 2012;2012:591654. PMID: 23118793</div><a class="cite-link" href="https://pubmed.ncbi.nlm.nih.gov/23118793/" target="_blank" onclick="event.stopPropagation()">View on PubMed →</a></div></div></div></div>
+    <div class="supp-row" data-supp-id="omega3-am" onclick="toggleRow(this)"><button class="check-btn" onclick="toggleCheck(event,this,'omega3-am')" title="Mark as taken">✓</button><span class="chevron">›</span><div class="supp-name">Omega-3 Fish Oil (1st dose)</div><div class="supp-flag" style="color:#c0392b">⚠️ GERD: Enteric-coated only</div><div class="supp-meta"><span class="supp-dose">3 softgels (~1.65g EPA+DHA)</span><a href="https://www.amazon.com/s?k=nordic+naturals+ultimate+omega" target="_blank" class="supp-brand-link" style="color:#e8a02a" onclick="event.stopPropagation()">Nordic Naturals →</a><span class="supp-price">~$35 / ~5 wks</span></div><div class="expand-panel"><div class="expand-grid"><div><div class="expand-label">Why</div><div class="expand-text">Bloodwork priority: triglycerides (215), HDL (41), shoulder bursitis. Lowers triglycerides 20–30%. Your bottle = 650mg EPA + 450mg DHA per 2 softgels. 6 softgels total daily hits ~3.3g EPA+DHA — the therapeutic target.</div></div><div><div class="expand-label">Notes</div><div class="expand-text">With breakfast. Larger doses per sitting (1.65g) are more effective for triglyceride reduction than smaller split doses. rTG form absorbs ~70% better than ethyl ester. One bottle lasts ~5 weeks at full dose.</div></div></div><div class="cite-section"><div class="cite-label">Primary Source</div><div class="cite-entry"><div class="cite-title">Association Between Omega-3 Fatty Acid Intake and Dyslipidemia: A Continuous Dose–Response Meta-Analysis of Randomized Controlled Trials</div><div class="cite-meta">Wang T et al. <em>J Am Heart Assoc.</em> 2023;12(12):e029512. PMID: 37264945</div><a class="cite-link" href="https://pubmed.ncbi.nlm.nih.gov/37264945/" target="_blank" onclick="event.stopPropagation()">View on PubMed →</a></div></div></div></div>
 
-    <div class="supp-row" onclick="toggleRow(this)">
-      <span class="chevron">›</span>
-      <div class="supp-name">Boswellia Serrata</div>
-      <div class="supp-meta">
-        <span class="supp-dose">500mg (2x daily)</span>
-        <a href="https://www.amazon.com/dp/B0797KV92C" target="_blank" class="supp-brand-link" style="color:#2a8a4a" onclick="event.stopPropagation()">Thorne Boswellia Phytosome →</a>
-        <span class="supp-price">~$38 / 60 caps</span>
-      </div>
-      <div class="expand-panel" style="display:none">
-        <div class="expand-grid">
-          <div><div class="expand-label">Why</div><div class="expand-text">Anti-inflammatory for shoulder bursitis, rotator cuff tendinosis, and knee joint longevity. Preferred over turmeric due to your GERD history — same anti-inflammatory pathway, less gastric irritation.</div></div>
-          <div><div class="expand-label">Notes</div><div class="expand-text">Phytosome form (Thorne) has significantly better absorption than standard extract. Take with food. One dose at lunch, one at dinner.</div></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="supp-row" onclick="toggleRow(this)">
-      <span class="chevron">›</span>
-      <div class="supp-name">Berberine (PM dose)</div>
-      <div class="supp-flag" style="color:#c0392b">⚠️ GERD: Always with food</div>
-      <div class="supp-meta">
-        <span class="supp-dose">500mg</span>
-        <span class="supp-dose" style="color:#555">Same product as AM</span>
-      </div>
-      <div class="expand-panel" style="display:none">
-        <div class="expand-grid">
-          <div><div class="expand-label">Why</div><div class="expand-text">Split dosing — maintains more stable blood levels and improves GI tolerability vs. single large dose for lipid management.</div></div>
-          <div><div class="expand-label">Notes</div><div class="expand-text">Take with dinner. Do not skip PM dose — once-daily dosing is measurably less effective for triglyceride and LDL reduction.</div></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="supp-row" onclick="toggleRow(this)">
-      <span class="chevron">›</span>
-      <div class="supp-name">Creatine Monohydrate</div>
-      <div class="supp-meta">
-        <span class="supp-dose">5g</span>
-        <a href="https://www.amazon.com/s?k=thorne+creatine+monohydrate" target="_blank" class="supp-brand-link" style="color:#2a8a4a" onclick="event.stopPropagation()">Thorne Creatine →</a>
-        <span class="supp-price">~$30 / 90 srv</span>
-      </div>
-      <div class="expand-panel" style="display:none">
-        <div class="expand-grid">
-          <div><div class="expand-label">Why</div><div class="expand-text">Already in stack. Keep it. Bloodwork confirms liver (ALT 18, AST 18) and kidney (GFR 101) handling it perfectly.</div></div>
-          <div><div class="expand-label">Notes</div><div class="expand-text">Timing is flexible — consistency matters more than timing. Take with food. Any time of day is fine.</div></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="supp-row" onclick="toggleRow(this)">
-      <span class="chevron">›</span>
-      <div class="supp-name">Protein Shake</div>
-      <div class="supp-meta">
-        <span class="supp-dose">50g protein</span>
-        <span class="supp-dose" style="color:#555">Your current brand</span>
-      </div>
-      <div class="expand-panel" style="display:none">
-        <div class="expand-grid">
-          <div><div class="expand-label">Why</div><div class="expand-text">Already in stack. Keep it. Audit total daily protein — target 180–200g/day for 204 lbs at your training volume.</div></div>
-          <div><div class="expand-label">Notes</div><div class="expand-text">Track total protein across the full day. If using whey, this meal-time placement is fine. The 50g shake is one piece — make sure the rest of the day fills the gap.</div></div>
-        </div>
-      </div>
-    </div>
+```
+<div class="supp-row" data-supp-id="ag1" onclick="toggleRow(this)"><button class="check-btn" onclick="toggleCheck(event,this,'ag1')" title="Mark as taken">✓</button><span class="chevron">›</span><div class="supp-name">AG-1</div><div class="supp-flag" style="color:#7f8c8d">💡 Largely redundant with updated stack</div><div class="supp-meta"><span class="supp-dose">1 serving daily</span><span class="supp-price">~$99/mo</span></div><div class="expand-panel"><div class="expand-grid"><div><div class="expand-label">Keep if</div><div class="expand-text">Vegetable intake is inconsistent. Probiotic component useful for GERD.</div></div><div><div class="expand-label">Replace with</div><div class="expand-text">Greens powder (~$30) + dedicated probiotic (~$25) saves ~$44/month with better strains.</div></div></div></div></div>
+```
 
   </div>
 
-  <!-- PRE-BED -->
-  <div class="section-header">
-    <div class="section-dot" style="background:#4a3aad"></div>
-    <div class="section-title" style="color:#7a6acd">Pre-Bed (30–60 min before sleep)</div>
-    <div class="section-line"></div>
-  </div>
+  <div class="section-header"><div class="section-dot" style="background:#e8a02a"></div><div class="section-title" style="color:#e8a02a">Lunch</div><div class="section-line"></div></div>
   <div class="card-group">
-
-    <div class="supp-row" onclick="toggleRow(this)">
-      <span class="chevron">›</span>
-      <div class="supp-name">Magnesium Glycinate</div>
-      <div class="supp-meta">
-        <span class="supp-dose">400mg</span>
-        <a href="https://www.amazon.com/s?k=magnesium+glycinate+400mg+doctor%27s+best" target="_blank" class="supp-brand-link" style="color:#7a6acd" onclick="event.stopPropagation()">Doctor's Best / Pure Encapsulations →</a>
-        <span class="supp-price">~$22–28 / 120 caps</span>
-      </div>
-      <div class="expand-panel" style="display:none">
-        <div class="expand-grid">
-          <div><div class="expand-label">Why</div><div class="expand-text">Supports free testosterone (low at 83.6 pg/mL), sleep quality, muscle recovery, and cortisol regulation. Most deficient mineral in training athletes.</div></div>
-          <div><div class="expand-label">Notes</div><div class="expand-text">Glycinate form ONLY — other forms (oxide, citrate) have poor absorption and cause GI upset. Do not substitute magnesium oxide.</div></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="supp-row" onclick="toggleRow(this)">
-      <span class="chevron">›</span>
-      <div class="supp-name">Probiotic (L. reuteri + L. acidophilus)</div>
-      <div class="supp-meta">
-        <span class="supp-dose">Per label</span>
-        <a href="https://www.amazon.com/s?k=seed+probiotic+ds-01" target="_blank" class="supp-brand-link" style="color:#7a6acd" onclick="event.stopPropagation()">Seed DS-01 or Culturelle →</a>
-        <span class="supp-price">~$25–50 / month</span>
-      </div>
-      <div class="expand-panel" style="display:none">
-        <div class="expand-grid">
-          <div><div class="expand-label">Why</div><div class="expand-text">Replaces AG-1's probiotic component. L. reuteri and L. acidophilus specifically support esophageal and gastric health — directly relevant to GERD history.</div></div>
-          <div><div class="expand-label">Notes</div><div class="expand-text">Take away from Berberine (which reduces probiotic effectiveness). Pre-bed is a good window. Look for multi-strain products with both strains listed.</div></div>
-        </div>
-      </div>
-    </div>
-
+    <div class="supp-row" data-supp-id="zinc" onclick="toggleRow(this)"><button class="check-btn" onclick="toggleCheck(event,this,'zinc')" title="Mark as taken">✓</button><span class="chevron">›</span><div class="supp-name">Zinc Picolinate 30mg</div><div class="supp-meta"><span class="supp-dose">30mg</span><a href="https://www.amazon.com/s?k=thorne+zinc+picolinate" target="_blank" class="supp-brand-link" style="color:#e8a02a" onclick="event.stopPropagation()">Thorne Zinc →</a><span class="supp-price">~$15/60cp</span></div><div class="expand-panel"><div class="expand-grid"><div><div class="expand-label">Why</div><div class="expand-text">Supports testosterone production. Athletes commonly have functional depletion. Immune function and tissue repair.</div></div><div><div class="expand-label">Notes</div><div class="expand-text">Always with food. Lunch is the ideal slot — cleanly separated from morning omega-3 (breakfast) and evening omega-3 (dinner), and well before pre-bed magnesium. Timing flexible but keep consistent.</div></div></div><div class="cite-section"><div class="cite-label">Primary Source</div><div class="cite-entry"><div class="cite-title">Zinc status and serum testosterone levels of healthy adults</div><div class="cite-meta">Prasad AS et al. <em>Nutrition.</em> 1996;12(5):344–348. PMID: 8875519</div><a class="cite-link" href="https://pubmed.ncbi.nlm.nih.gov/8875519/" target="_blank" onclick="event.stopPropagation()">View on PubMed →</a></div><div class="cite-entry" style="margin-top:6px"><div class="cite-title">Correlation between serum zinc and testosterone: A systematic review</div><div class="cite-meta">Te L et al. <em>J Trace Elem Med Biol.</em> 2023;76:127135. PMID: 36577241</div><a class="cite-link" href="https://pubmed.ncbi.nlm.nih.gov/36577241/" target="_blank" onclick="event.stopPropagation()">View on PubMed →</a></div></div></div></div>
+    <div class="supp-row" data-supp-id="boswellia-am" onclick="toggleRow(this)"><button class="check-btn" onclick="toggleCheck(event,this,'boswellia-am')" title="Mark as taken">✓</button><span class="chevron">›</span><div class="supp-name">Boswellia Serrata (1st dose)</div><div class="supp-meta"><span class="supp-dose">1 capsule (350mg)</span><a href="https://www.amazon.com/dp/B0797KV92C" target="_blank" class="supp-brand-link" style="color:#2a8a4a" onclick="event.stopPropagation()">Thorne Boswellia →</a><span class="supp-price">~$38/60cp</span></div><div class="expand-panel"><div class="expand-grid"><div><div class="expand-label">Why</div><div class="expand-text">Shoulder bursitis, rotator cuff tendinosis, knee longevity. Preferred over turmeric given GERD history. Casperome phytosome — 350mg equivalent to 500mg standard extract.</div></div><div><div class="expand-label">Notes</div><div class="expand-text">With lunch. Phytosome form only (Thorne).</div></div></div><div class="cite-section"><div class="cite-label">Primary Source</div><div class="cite-entry"><div class="cite-title">Boswellia serrata, a potential antiinflammatory agent: an overview (mechanism: 5-LOX inhibition, reduces leukotriene synthesis)</div><div class="cite-meta">Siddiqui MZ. <em>Indian J Pharm Sci.</em> 2011;73(3):255–261. PMID: 22457547</div><a class="cite-link" href="https://pubmed.ncbi.nlm.nih.gov/22457547/" target="_blank" onclick="event.stopPropagation()">View on PubMed →</a></div><div class="cite-entry" style="margin-top:6px"><div class="cite-title">Efficacy and tolerability of Boswellia serrata extract in treatment of osteoarthritis of knee (RCT, significant pain and function improvement)</div><div class="cite-meta">Sengupta K et al. <em>Phytomedicine.</em> 2010;17(1):3–10. PMID: 19716285</div><a class="cite-link" href="https://pubmed.ncbi.nlm.nih.gov/19716285/" target="_blank" onclick="event.stopPropagation()">View on PubMed →</a></div></div></div></div>
   </div>
 
-  <!-- OPTIONAL -->
-  <div class="section-header">
-    <div class="section-dot" style="background:#444"></div>
-    <div class="section-title" style="color:#666">Existing — Reassess</div>
-    <div class="section-line"></div>
-  </div>
+  <div class="section-header"><div class="section-dot" style="background:#2a8a4a"></div><div class="section-title" style="color:#2a8a4a">Dinner</div><div class="section-line"></div></div>
   <div class="card-group">
-    <div class="supp-row" onclick="toggleRow(this)">
-      <span class="chevron">›</span>
-      <div class="supp-name">AG-1</div>
-      <div class="supp-flag" style="color:#7f8c8d">💡 Optional — largely redundant with updated stack</div>
-      <div class="supp-meta">
-        <span class="supp-dose">1 serving daily</span>
-        <span class="supp-price">~$99 / month</span>
-      </div>
-      <div class="expand-panel" style="display:none">
-        <div class="expand-grid">
-          <div><div class="expand-label">Why keep it</div><div class="expand-text">Greens and phytonutrient coverage has value if vegetable intake is inconsistent. Probiotic component is useful for GERD.</div></div>
-          <div><div class="expand-label">Budget alternative</div><div class="expand-text">Replace with standalone greens powder (~$30/mo) + dedicated probiotic (~$25/mo) to save ~$44/month with better-targeted strains.</div></div>
-        </div>
-      </div>
-    </div>
+    <div class="supp-row" data-supp-id="berberine-pm" onclick="toggleRow(this)"><button class="check-btn" onclick="toggleCheck(event,this,'berberine-pm')" title="Mark as taken">✓</button><span class="chevron">›</span><div class="supp-name">Berberine (2nd dose)</div><div class="supp-flag" style="color:#c0392b">⚠️ GERD: Take 20–30 min before dinner</div><div class="supp-meta"><span class="supp-dose">500mg</span><span class="supp-dose" style="color:#555">Same product as 1st dose</span></div><div class="expand-panel"><div class="expand-grid"><div><div class="expand-label">Why</div><div class="expand-text">Split dosing maintains stable blood levels throughout the day. More effective than a single daily dose for lipid management.</div></div><div><div class="expand-label">Timing</div><div class="expand-text">Take 20–30 minutes before dinner — same pre-meal mechanism as morning dose. Do not skip.</div></div></div></div></div>
+    <div class="supp-row" data-supp-id="omega3-pm" onclick="toggleRow(this)"><button class="check-btn" onclick="toggleCheck(event,this,'omega3-pm')" title="Mark as taken">✓</button><span class="chevron">›</span><div class="supp-name">Omega-3 Fish Oil (2nd dose)</div><div class="supp-flag" style="color:#c0392b">⚠️ GERD: Enteric-coated only</div><div class="supp-meta"><span class="supp-dose">3 softgels (~1.65g EPA+DHA)</span><span class="supp-dose" style="color:#555">Same product as 1st dose</span></div><div class="expand-panel"><div class="expand-grid"><div><div class="expand-label">Why</div><div class="expand-text">Second half of daily 3.3g EPA+DHA target. Dinner is reliably a fatty meal which maximises fat-soluble absorption.</div></div><div><div class="expand-label">Notes</div><div class="expand-text">With dinner. Enteric-coated preferred if any reflux. Do not skip 2nd dose.</div></div></div></div></div>
+    <div class="supp-row" data-supp-id="boswellia-pm" onclick="toggleRow(this)"><button class="check-btn" onclick="toggleCheck(event,this,'boswellia-pm')" title="Mark as taken">✓</button><span class="chevron">›</span><div class="supp-name">Boswellia Serrata (2nd dose)</div><div class="supp-meta"><span class="supp-dose">1 capsule (350mg)</span><span class="supp-dose" style="color:#555">Same product as 1st dose</span></div><div class="expand-panel"><div class="expand-grid"><div><div class="expand-label">Why</div><div class="expand-text">Second daily dose. Split dosing maintains consistent anti-inflammatory levels throughout the day.</div></div><div><div class="expand-label">Notes</div><div class="expand-text">With dinner. Do not skip 2nd dose.</div></div></div></div></div>
+    <div class="supp-row" data-supp-id="vitd" onclick="toggleRow(this)"><button class="check-btn" onclick="toggleCheck(event,this,'vitd')" title="Mark as taken">✓</button><span class="chevron">›</span><div class="supp-name">Vitamin D3 5,000 IU + K2</div><div class="supp-meta"><span class="supp-dose">10 drops (5,000 IU D3)</span><a href="https://www.amazon.com/s?k=thorne+vitamin+d3+k2+liquid" target="_blank" class="supp-brand-link" style="color:#e8a02a" onclick="event.stopPropagation()">Thorne D3+K2 Liquid →</a><span class="supp-price">~$20 / 120 days</span></div><div class="expand-panel"><div class="expand-grid"><div><div class="expand-label">Why</div><div class="expand-text">Bloodwork: D3 at 38 ng/mL (low-normal). Target 55–70. Supports testosterone, bone density (bone graft history), immune function.</div></div><div><div class="expand-label">Dosing</div><div class="expand-text">10 drops = 5,000 IU D3 + ~1,000 mcg K2 (MK4). K2 overage is safe — no established upper limit. One bottle lasts ~120 days.</div></div><div><div class="expand-label">Take with dinner</div><div class="expand-text">D3 is fat-soluble — needs dietary fat to absorb. Dinner is ideal: largest meal, reliably high fat content, well separated from morning energy drink. Good options: eggs in butter/olive oil · avocado · salmon · ground beef · steak.</div></div><div><div class="expand-label">Notes</div><div class="expand-text">Do not refrigerate (per label). Retest D3 in 3 months — target 55–70 ng/mL.</div></div></div><div class="cite-section"><div class="cite-label">Primary Source</div><div class="cite-entry"><div class="cite-title">The Impact of Vitamin D on Androgens and Anabolic Steroids among Adult Males: A Meta-Analytic Review (17 RCTs, n=1,774)</div><div class="cite-meta">Abu-Zaid A et al. <em>Diseases.</em> 2024;12(10):228. PMID: 39452471</div><a class="cite-link" href="https://pubmed.ncbi.nlm.nih.gov/39452471/" target="_blank" onclick="event.stopPropagation()">View on PubMed →</a></div><div class="cite-entry" style="margin-top:6px"><div class="cite-title">Effect of vitamin D supplementation on testosterone levels in men (original 1-year RCT, +25% T)</div><div class="cite-meta">Pilz S et al. <em>Horm Metab Res.</em> 2011;43(3):223–225. PMID: 21154195</div><a class="cite-link" href="https://pubmed.ncbi.nlm.nih.gov/21154195/" target="_blank" onclick="event.stopPropagation()">View on PubMed →</a></div></div></div></div>
   </div>
 
-  <!-- ACTION ITEMS -->
-  <div class="actions-box">
+  <div class="section-header"><div class="section-dot" style="background:#4a3aad"></div><div class="section-title" style="color:#7a6acd">Pre-Bed</div><div class="section-line"></div></div>
+  <div class="card-group">
+    <div class="supp-row" data-supp-id="magnesium" onclick="toggleRow(this)"><button class="check-btn" onclick="toggleCheck(event,this,'magnesium')" title="Mark as taken">✓</button><span class="chevron">›</span><div class="supp-name">Magnesium Glycinate</div><div class="supp-meta"><span class="supp-dose">3 capsules (360mg)</span><a href="https://www.amazon.com/s?k=doctors+best+magnesium+glycinate" target="_blank" class="supp-brand-link" style="color:#7a6acd" onclick="event.stopPropagation()">Doctor's Best →</a><span class="supp-price">~$25/120cp</span></div><div class="expand-panel"><div class="expand-grid"><div><div class="expand-label">Why</div><div class="expand-text">Supports free testosterone (83.6 pg/mL — low-normal), sleep quality, muscle recovery, cortisol regulation.</div></div><div><div class="expand-label">Notes</div><div class="expand-text">Glycinate form ONLY. 3 capsules = 360mg. Take 30–60 min before bed. Do not substitute magnesium oxide.</div></div></div><div class="cite-section"><div class="cite-label">Primary Source</div><div class="cite-entry"><div class="cite-title">Effects of magnesium supplementation on testosterone levels of athletes and sedentary subjects at rest and after exhaustion (RCT, free and total T increased — highest in exercising+Mg group)</div><div class="cite-meta">Cinar V et al. <em>Biol Trace Elem Res.</em> 2011;140(1):18–23. PMID: 20352370</div><a class="cite-link" href="https://pubmed.ncbi.nlm.nih.gov/20352370/" target="_blank" onclick="event.stopPropagation()">View on PubMed →</a></div></div></div></div>
+    <div class="supp-row" data-supp-id="ashwagandha" onclick="toggleRow(this)"><button class="check-btn" onclick="toggleCheck(event,this,'ashwagandha')" title="Mark as taken">✓</button><span class="chevron">›</span><div class="supp-name">Ashwagandha KSM-66</div><div class="supp-meta"><span class="supp-dose">600mg</span><a href="https://www.amazon.com/dp/B079K32QB6" target="_blank" class="supp-brand-link" style="color:#e8a02a" onclick="event.stopPropagation()">Nutricost KSM-66 →</a><span class="supp-price">~$20/60cp</span></div><div class="expand-panel"><div class="expand-grid"><div><div class="expand-label">Why</div><div class="expand-text">~15–17% testosterone increase in resistance-trained men. Reduces cortisol — important given daily energy drink. Total T is 433 (low-normal).</div></div><div><div class="expand-label">Notes</div><div class="expand-text">Must be KSM-66 certified — not generic powder. Pre-bed timing is optimal — ashwagandha reduces cortisol most effectively overnight and synergizes with magnesium for sleep quality and testosterone production. Daily use required.</div></div></div><div class="cite-section"><div class="cite-label">Primary Source</div><div class="cite-entry"><div class="cite-title">Examining the effect of Withania somnifera supplementation on muscle strength and recovery: a randomized controlled trial (8-wk RCT, 57 men, +96 ng/dL T vs +18 ng/dL placebo)</div><div class="cite-meta">Wankhede S et al. <em>J Int Soc Sports Nutr.</em> 2015;12:43. PMID: 26609282</div><a class="cite-link" href="https://pubmed.ncbi.nlm.nih.gov/26609282/" target="_blank" onclick="event.stopPropagation()">View on PubMed →</a></div></div></div></div>
+  </div>
+
+  <div class="actions-box" style="margin-top:8px">
     <div class="rules-title">Key Action Items</div>
     <div class="actions-grid">
-      <div>→ Fasting lipid panel retest</div>
-      <div>→ SHBG / LH / FSH panel</div>
-      <div>→ See shoulder specialist (bring MRI)</div>
-      <div>→ Retest Vitamin D in 3 months</div>
-      <div>→ Cycle energy drink (not daily)</div>
-      <div>→ Stop eating 3+ hrs before bed</div>
-      <div>→ Target 180–200g protein/day</div>
-      <div>→ Zone 2 cardio 3x/week</div>
+      <div>→ Fasting lipid panel retest</div><div>→ SHBG / LH / FSH panel</div>
+      <div>→ Shoulder specialist (bring MRI)</div><div>→ Retest Vitamin D in 3 months</div>
+      <div>→ Cycle energy drink (not daily)</div><div>→ No eating 3+ hrs before bed</div>
+      <div>→ 180–200g protein/day total</div><div>→ Zone 2 cardio 3x/week</div>
     </div>
   </div>
 </div>
 
+<!-- ══════════════════════════════════════
+     WORKOUT
+══════════════════════════════════════ -->
 
-<!-- ═══════════════════════════ WORKOUT PAGE ═══════════════════════════ -->
-<div id="page-workout" class="page">
+<div id="page-workout" class="page" style="padding-top:0">
   <div class="page-header">
     <div class="page-title">6-Day Training Program</div>
-    <div class="page-sub">Mon–Sat · Hypertrophy + Conditioning · Tap exercise to expand coaching notes</div>
+    <div class="page-sub">Mon–Sat · Tap exercise for notes, video + weight log</div>
   </div>
 
-  <div class="day-tabs" id="dayTabs">
-    <div class="day-tab active" style="color:#e8562a" onclick="showDay(0)"><span class="day-name">Monday</span>PUSH</div>
-    <div class="day-tab" style="color:#2a8ae8" onclick="showDay(1)"><span class="day-name">Tuesday</span>PULL</div>
-    <div class="day-tab" style="color:#2ab85a" onclick="showDay(2)"><span class="day-name">Wednesday</span>LEGS</div>
-    <div class="day-tab" style="color:#e8a02a" onclick="showDay(3)"><span class="day-name">Thursday</span>PUSH</div>
-    <div class="day-tab" style="color:#8a2ae8" onclick="showDay(4)"><span class="day-name">Friday</span>PULL</div>
-    <div class="day-tab" style="color:#e82a7a" onclick="showDay(5)"><span class="day-name">Saturday</span>FULL</div>
+  <div class="day-tabs">
+    <div class="day-tab active" style="color:#e8562a" onclick="showDay(0,this)"><span class="day-name">Mon</span>PUSH</div>
+    <div class="day-tab" style="color:#2a8ae8" onclick="showDay(1,this)"><span class="day-name">Tue</span>PULL</div>
+    <div class="day-tab" style="color:#2ab85a" onclick="showDay(2,this)"><span class="day-name">Wed</span>LEGS</div>
+    <div class="day-tab" style="color:#e8a02a" onclick="showDay(3,this)"><span class="day-name">Thu</span>PUSH</div>
+    <div class="day-tab" style="color:#8a2ae8" onclick="showDay(4,this)"><span class="day-name">Fri</span>PULL</div>
+    <div class="day-tab" style="color:#e82a7a" onclick="showDay(5,this)"><span class="day-name">Sat</span>FULL</div>
   </div>
 
   <div class="legend">
@@ -428,197 +935,523 @@
     <div class="legend-item"><div class="legend-dot" style="background:#2ab85a"></div>Knee caution</div>
   </div>
 
-  <!-- DAY 0: MONDAY PUSH -->
+  <!-- DAY 0 -->
+
   <div class="day-content active" id="day-0">
-    <div class="day-hero">
-      <div class="day-label-big" style="color:#e8562a">PUSH</div>
-      <div class="day-sublabel">Chest · Shoulders · Triceps — Monday</div>
-      <div class="day-focus" style="border-left:3px solid #e8562a">Horizontal pressing emphasis. All overhead pressing replaced with landmine/cable variations to protect Bigliani Type II acromion and AC joint.</div>
-    </div>
-    <div class="day-stats">
-      <div class="stat-box"><div class="stat-val" style="color:#e8562a">7</div><div class="stat-label">Exercises</div></div>
-      <div class="stat-box"><div class="stat-val" style="color:#e8562a">55–70</div><div class="stat-label">Minutes</div></div>
-      <div class="stat-box"><div class="stat-val" style="color:#e8562a">Hyper</div><div class="stat-label">Goal</div></div>
-    </div>
+    <div class="day-hero" style="padding-top:20px"><div class="day-label-big" style="color:#e8562a">PUSH</div><div class="day-sublabel">Chest · Shoulders · Triceps — Monday</div><div class="day-focus" style="border-left:3px solid #e8562a">Horizontal pressing emphasis. All overhead pressing replaced with landmine/cable variations to protect Bigliani Type II acromion and AC joint.</div></div>
+    <div class="day-stats"><div class="stat-box"><div class="stat-val" style="color:#e8562a">7</div><div class="stat-label">Exercises</div></div><div class="stat-box"><div class="stat-val" style="color:#e8562a">55–70</div><div class="stat-label">Minutes</div></div><div class="stat-box"><div class="stat-val" style="color:#e8562a">Hyper</div><div class="stat-label">Goal</div></div></div>
     <div class="card-group">
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Landmine Press</div><div class="ex-meta"><span class="ex-sets">4 sets</span><span class="ex-reps">8–10 reps</span><span class="eq-badge" style="color:#e8a02a">Barbell</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Load one end of barbell into corner. Press at ~45° angle — safest pressing movement for your acromion shape. Keep elbow tucked, neutral wrist. This replaces all overhead pressing permanently.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Chest Fly (Low → High)</div><div class="ex-meta"><span class="ex-sets">4 sets</span><span class="ex-reps">12–15 reps</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Set cables at low position, fly upward and together. Constant tension throughout. Great for upper chest without shoulder impingement risk.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">DB Incline Press (Neutral Grip)</div><div class="ex-flag" style="color:#e8a02a">⚠️ Shoulder: Neutral grip only — no pronated grip</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">10–12 reps</span><span class="eq-badge" style="color:#aaa">Dumbbells</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Use neutral (hammer) grip, NOT pronated. Keeps humerus in safer position relative to acromion. Elbows at ~45° from torso, not flared. This distinction matters significantly for your shoulder anatomy.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Lateral Raise</div><div class="ex-flag" style="color:#e8a02a">⚠️ Shoulder: Stop at 80° — not full elevation</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">15–20 reps</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Single arm, cable from low pulley. Thumb slightly down at top (scaption plane — 30° forward of lateral). Stop before full shoulder height to reduce subacromial impingement risk from your Type II acromion.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Tricep Rope Pushdown</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">12–15 reps</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Spread rope at bottom for full contraction. Keep elbows pinned to sides. Full extension at bottom. Controlled eccentric.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Overhead Tricep Extension (Cable)</div><div class="ex-flag" style="color:#e8a02a">⚠️ Shoulder: Stop if AC joint pain</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">12–15 reps</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Face away from cable, rope attachment. Long head focus. Keep elbows from flaring. Monitor any AC joint discomfort — if it arises, drop this movement and substitute close-grip pushdowns instead.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Face Pull</div><div class="ex-flag" style="color:#e8562a">🔴 Mandatory — every single session, no exceptions</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">20–25 reps</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Rope at face height, pull to ears with external rotation at end. Slow and controlled. This directly counteracts anterior shoulder pull from pressing work and strengthens infraspinatus/teres minor. Never skip on push days.</div></div></div>
+      <div class="ex-row" data-id="mon-landmine" data-sets="4" data-video="landmine press form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Landmine Press</div><div class="ex-meta"><span class="ex-sets">4×</span><span class="ex-reps">8–10</span><span class="eq-badge" style="color:#e8a02a">Barbell</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Load barbell into corner. Press at ~45° angle — safest pressing movement for your acromion shape. Elbow tucked, neutral wrist. Permanently replaces overhead pressing.</div></div></div>
+      <div class="ex-row" data-id="mon-cablefly-lh" data-sets="4" data-video="cable chest fly low to high form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Chest Fly (Low → High)</div><div class="ex-meta"><span class="ex-sets">4×</span><span class="ex-reps">12–15</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Cables at low position, fly upward and together. Constant tension throughout. Great for upper chest without impingement risk.</div></div></div>
+      <div class="ex-row" data-id="mon-incline-db" data-sets="3" data-video="dumbbell incline press neutral grip form" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">DB Incline Press (Neutral Grip)</div><div class="ex-flag" style="color:#e8a02a">⚠️ Shoulder: Neutral grip only</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">10–12</span><span class="eq-badge" style="color:#aaa">Dumbbells</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Neutral (hammer) grip only — NOT pronated. Elbows at ~45° from torso, not flared. Safer position for your acromion.</div></div></div>
+      <div class="ex-row" data-id="mon-lat-raise" data-sets="3" data-video="cable lateral raise form tutorial shoulder" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Lateral Raise</div><div class="ex-flag" style="color:#e8a02a">⚠️ Shoulder: Stop at 80° elevation</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">15–20</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Single arm, low pulley. Thumb slightly down at top (scaption plane). Stop before full shoulder height to reduce subacromial impingement.</div></div></div>
+      <div class="ex-row" data-id="mon-pushdown" data-sets="3" data-video="tricep rope pushdown form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Tricep Rope Pushdown</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">12–15</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Spread rope at bottom for full contraction. Elbows pinned to sides. Full extension at bottom. Controlled eccentric.</div></div></div>
+      <div class="ex-row" data-id="mon-oh-tri" data-sets="3" data-video="cable overhead tricep extension form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Overhead Tricep Extension (Cable)</div><div class="ex-flag" style="color:#e8a02a">⚠️ Shoulder: Stop if AC joint pain</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">12–15</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Face away from cable, rope attachment. Long head focus. If AC joint pain, substitute close-grip pushdowns.</div></div></div>
+      <div class="ex-row" data-id="mon-facepull" data-sets="3" data-video="face pull exercise form rotator cuff tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Face Pull</div><div class="ex-flag" style="color:#e8562a">🔴 Mandatory — every session</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">20–25</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Rope at face height, pull to ears with external rotation. Slow and controlled. Counteracts anterior shoulder dominance from pressing. Never skip.</div></div></div>
     </div>
   </div>
 
-  <!-- DAY 1: TUESDAY PULL -->
+  <!-- DAY 1 -->
+
   <div class="day-content" id="day-1">
-    <div class="day-hero">
-      <div class="day-label-big" style="color:#2a8ae8">PULL</div>
-      <div class="day-sublabel">Back · Biceps · Rear Delts — Tuesday</div>
-      <div class="day-focus" style="border-left:3px solid #2a8ae8">Vertical and horizontal pulling. Scapular retraction is the primary cue on every movement. Strong back = decompressed shoulder joint.</div>
-    </div>
-    <div class="day-stats">
-      <div class="stat-box"><div class="stat-val" style="color:#2a8ae8">8</div><div class="stat-label">Exercises</div></div>
-      <div class="stat-box"><div class="stat-val" style="color:#2a8ae8">55–70</div><div class="stat-label">Minutes</div></div>
-      <div class="stat-box"><div class="stat-val" style="color:#2a8ae8">Hyper</div><div class="stat-label">Goal</div></div>
-    </div>
+    <div class="day-hero" style="padding-top:20px"><div class="day-label-big" style="color:#2a8ae8">PULL</div><div class="day-sublabel">Back · Biceps · Rear Delts — Tuesday</div><div class="day-focus" style="border-left:3px solid #2a8ae8">Scapular retraction is the primary cue on every movement. Strong back = decompressed shoulder joint.</div></div>
+    <div class="day-stats"><div class="stat-box"><div class="stat-val" style="color:#2a8ae8">8</div><div class="stat-label">Exercises</div></div><div class="stat-box"><div class="stat-val" style="color:#2a8ae8">55–70</div><div class="stat-label">Minutes</div></div><div class="stat-box"><div class="stat-val" style="color:#2a8ae8">Hyper</div><div class="stat-label">Goal</div></div></div>
     <div class="card-group">
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Straight-Arm Pulldown</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">15 reps</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Warm-up movement. Arms straight, hinge at hip, pull bar to thighs. Activates lats before heavier work. Light weight.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Barbell Row (Supinated Grip)</div><div class="ex-flag" style="color:#2ab85a">⚠️ Knee: Monitor left hamstring tension in hinge</div><div class="ex-meta"><span class="ex-sets">4 sets</span><span class="ex-reps">8–10 reps</span><span class="eq-badge" style="color:#e8a02a">Barbell</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Supinated (underhand) grip reduces shoulder impingement vs. pronated. Hinge to ~45°, row to lower stomach. Retract scapula at top. Left hamstring graft side may limit hip hinge depth — listen to it.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Single-Arm DB Row</div><div class="ex-meta"><span class="ex-sets">4 sets</span><span class="ex-reps">10–12 each</span><span class="eq-badge" style="color:#aaa">Dumbbells</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Brace on bench. Drive elbow back and up, full range of motion. Unilateral — allows you to address left/right imbalances from hamstring graft harvest. Feel each side independently.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Seated Row (Wide Grip)</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">12–15 reps</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Sit on floor or low box, cable at mid-torso height. Pull to lower chest, full scapular retraction at end range. Squeeze 1 second at peak contraction.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Rear Delt Fly</div><div class="ex-flag" style="color:#e8562a">🔴 Mandatory — shoulder health and impingement prevention</div><div class="ex-meta"><span class="ex-sets">4 sets</span><span class="ex-reps">15–20 reps</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Both cables at face height, cross arms, pull out and back. Critical for rotator cuff balance and keeping humeral head properly seated in socket. Never skip this movement.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">DB Hammer Curl</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">10–12 reps</span><span class="eq-badge" style="color:#aaa">Dumbbells</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Neutral grip, controlled eccentric (3 seconds down). Brachialis emphasis. Don't swing.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Curl (High Pulley)</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">12–15 reps</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Both cables at face height, curl toward temples. Constant tension, peak contraction focus. Great for bicep long head stretch at full extension.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Side-Lying External Rotation</div><div class="ex-flag" style="color:#e8562a">🔴 Mandatory — rotator cuff rehab (5–10 lbs MAX)</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">15 each side</span><span class="eq-badge" style="color:#aaa">Dumbbells</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Lie on side, light DB (5–10 lbs only). Elbow at 90°, rotate forearm up toward ceiling. Infraspinatus/teres minor isolation. This is rehab work — do NOT go heavy. Ever. The load is irrelevant — the movement pattern is everything.</div></div></div>
+      <div class="ex-row" data-id="tue-pulldown-warm" data-sets="3" data-video="cable straight arm pulldown form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Straight-Arm Pulldown</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">15</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Warm-up. Arms straight, hinge at hip, pull bar to thighs. Activates lats before heavier work. Light weight.</div></div></div>
+      <div class="ex-row" data-id="tue-bbrow" data-sets="4" data-video="barbell row underhand supinated grip form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Barbell Row (Supinated Grip)</div><div class="ex-flag" style="color:#2ab85a">⚠️ Knee: Monitor left hamstring in hinge</div><div class="ex-meta"><span class="ex-sets">4×</span><span class="ex-reps">8–10</span><span class="eq-badge" style="color:#e8a02a">Barbell</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Supinated (underhand) grip. Hinge to ~45°, row to lower stomach. Retract scapula at top. Left hamstring graft — monitor tension.</div></div></div>
+      <div class="ex-row" data-id="tue-dbrow" data-sets="4" data-video="single arm dumbbell row form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Single-Arm DB Row</div><div class="ex-meta"><span class="ex-sets">4×</span><span class="ex-reps">10–12 ea</span><span class="eq-badge" style="color:#aaa">Dumbbells</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Brace on bench. Drive elbow back and up, full ROM. Addresses left/right imbalances from hamstring graft harvest.</div></div></div>
+      <div class="ex-row" data-id="tue-seatedrow" data-sets="3" data-video="cable seated row wide grip form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Seated Row (Wide Grip)</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">12–15</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Cable at mid-torso. Pull to lower chest, full scapular retraction. 1 second squeeze at peak.</div></div></div>
+      <div class="ex-row" data-id="tue-reardelt" data-sets="4" data-video="cable rear delt fly form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Rear Delt Fly</div><div class="ex-flag" style="color:#e8562a">🔴 Mandatory — shoulder health</div><div class="ex-meta"><span class="ex-sets">4×</span><span class="ex-reps">15–20</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Both cables at face height, cross arms, pull out and back. Critical for rotator cuff balance. Never skip.</div></div></div>
+      <div class="ex-row" data-id="tue-hammer" data-sets="3" data-video="hammer curl dumbbell form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">DB Hammer Curl</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">10–12</span><span class="eq-badge" style="color:#aaa">Dumbbells</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Neutral grip, 3-second eccentric. Brachialis emphasis. Don't swing.</div></div></div>
+      <div class="ex-row" data-id="tue-cablecurl" data-sets="3" data-video="cable curl high pulley bicep form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Curl (High Pulley)</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">12–15</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Both cables at face height, curl toward temples. Constant tension, peak contraction focus.</div></div></div>
+      <div class="ex-row" data-id="tue-extrot" data-sets="3" data-video="side lying external rotation rotator cuff exercise tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Side-Lying External Rotation</div><div class="ex-flag" style="color:#e8562a">🔴 Mandatory — rotator cuff rehab (5–10 lbs MAX)</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">15 ea</span><span class="eq-badge" style="color:#aaa">Dumbbells</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Lie on side, 5–10 lbs only. Elbow at 90°, rotate forearm up. Infraspinatus/teres minor isolation. Rehab — never go heavy.</div></div></div>
     </div>
   </div>
 
-  <!-- DAY 2: WEDNESDAY LEGS -->
+  <!-- DAY 2 -->
+
   <div class="day-content" id="day-2">
-    <div class="day-hero">
-      <div class="day-label-big" style="color:#2ab85a">LEGS</div>
-      <div class="day-sublabel">Quads · Glutes · Hamstrings · Calves — Wednesday</div>
-      <div class="day-focus" style="border-left:3px solid #2ab85a">Unilateral movements are the priority. Strong hips and glutes are your ACL's best protection. Right knee loaded cautiously — form always over weight.</div>
-    </div>
-    <div class="day-stats">
-      <div class="stat-box"><div class="stat-val" style="color:#2ab85a">7</div><div class="stat-label">Exercises</div></div>
-      <div class="stat-box"><div class="stat-val" style="color:#2ab85a">65–75</div><div class="stat-label">Minutes</div></div>
-      <div class="stat-box"><div class="stat-val" style="color:#2ab85a">Strength</div><div class="stat-label">Goal</div></div>
-    </div>
+    <div class="day-hero" style="padding-top:20px"><div class="day-label-big" style="color:#2ab85a">LEGS</div><div class="day-sublabel">Quads · Glutes · Hamstrings — Wednesday</div><div class="day-focus" style="border-left:3px solid #2ab85a">Unilateral movements priority. Strong hips and glutes are your ACL's best protection. Form always over weight.</div></div>
+    <div class="day-stats"><div class="stat-box"><div class="stat-val" style="color:#2ab85a">7</div><div class="stat-label">Exercises</div></div><div class="stat-box"><div class="stat-val" style="color:#2ab85a">65–75</div><div class="stat-label">Minutes</div></div><div class="stat-box"><div class="stat-val" style="color:#2ab85a">Strength</div><div class="stat-label">Goal</div></div></div>
     <div class="card-group">
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Zone 2 Treadmill Warm-Up</div><div class="ex-flag" style="color:#2ab85a">⚠️ Knee: Incline walk only — no running</div><div class="ex-meta"><span class="ex-sets">1 set</span><span class="ex-reps">10 min</span><span class="eq-badge" style="color:#2ab85a">Treadmill</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Incline walk at 3.5–4 mph, 8–10% grade. Heart rate 130–145 bpm. Warms joints and lubricates cartilage before loading. Do not run — this is a knee protection protocol, not cardio avoidance.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Bulgarian Split Squat</div><div class="ex-flag" style="color:#2ab85a">⚠️ Knee: Right knee — watch for valgus collapse</div><div class="ex-meta"><span class="ex-sets">4 sets</span><span class="ex-reps">8–10 each</span><span class="eq-badge" style="color:#aaa">Dumbbells</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Rear foot elevated on bench. Most important leg exercise for your situation — forces honest unilateral strength. Lead with right leg first when fresh. 3 seconds down, controlled. This will reveal any strength discrepancy between legs immediately.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Single-Leg Romanian Deadlift</div><div class="ex-flag" style="color:#2ab85a">⚠️ Knee: Left leg — monitor hamstring graft tension</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">10–12 each</span><span class="eq-badge" style="color:#aaa">Dumbbells</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Stand on one leg, hinge until hamstring stretch, return. Balance challenge activates glute med. Critical for ACL protection. Left leg — monitor hamstring graft site for any pulling sensation. Never push through pain here.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Hip Thrust</div><div class="ex-meta"><span class="ex-sets">4 sets</span><span class="ex-reps">12–15 reps</span><span class="eq-badge" style="color:#e8a02a">Barbell</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Upper back on bench, barbell across hip crease with pad. Full glute extension at top, 1 second hold. Your most important bilateral compound for glute development. Strong glutes = protected ACLs.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Leg Extension</div><div class="ex-flag" style="color:#2ab85a">⚠️ Knee: Moderate weight — avoid heavy terminal extension</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">15–20 reps</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Attach ankle cuff to low cable. Quad isolation without excessive joint loading. Moderate weight only — the last few degrees of terminal extension create the most tibial shear force on the ACL. Control the end range.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Hip Abduction / Clamshell</div><div class="ex-flag" style="color:#e8562a">🔴 Mandatory — ACL stress reduction</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">20 each side</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Hip abductor and glute med isolation. Ankle cuff on low cable or bodyweight clamshell. Directly reduces ACL stress by controlling knee valgus (inward collapse). This is the single most important exercise for your knee longevity.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Standing Calf Raise</div><div class="ex-meta"><span class="ex-sets">4 sets</span><span class="ex-reps">15–20 reps</span><span class="eq-badge" style="color:#aaa">Dumbbells</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Hold DBs at sides. Full range — all the way down for full stretch at bottom. Soleus and gastrocnemius both contribute to knee stability via the posterior chain.</div></div></div>
+      <div class="ex-row" data-id="wed-z2" data-sets="1" data-video="incline treadmill walking zone 2 cardio tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Zone 2 Treadmill Warm-Up</div><div class="ex-flag" style="color:#2ab85a">⚠️ Knee: Incline walk only</div><div class="ex-meta"><span class="ex-sets">1×</span><span class="ex-reps">10 min</span><span class="eq-badge" style="color:#2ab85a">Treadmill</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">3.5–4 mph, 8–10% grade. HR 130–145. Warms joints before loading. No running.</div></div></div>
+      <div class="ex-row" data-id="wed-bss" data-sets="4" data-video="bulgarian split squat form tutorial ACL knee safe" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Bulgarian Split Squat</div><div class="ex-flag" style="color:#2ab85a">⚠️ Knee: Right knee — watch valgus collapse</div><div class="ex-meta"><span class="ex-sets">4×</span><span class="ex-reps">8–10 ea</span><span class="eq-badge" style="color:#aaa">Dumbbells</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Rear foot on bench. Most important leg exercise — forces honest unilateral strength. Right leg first. 3 seconds down.</div></div></div>
+      <div class="ex-row" data-id="wed-slrdl" data-sets="3" data-video="single leg romanian deadlift RDL dumbbell form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Single-Leg Romanian Deadlift</div><div class="ex-flag" style="color:#2ab85a">⚠️ Knee: Left leg — monitor hamstring graft</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">10–12 ea</span><span class="eq-badge" style="color:#aaa">Dumbbells</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Hinge until hamstring stretch, return. Left leg — monitor graft site. Never push through pain.</div></div></div>
+      <div class="ex-row" data-id="wed-hipthrust" data-sets="4" data-video="barbell hip thrust form tutorial glutes" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Hip Thrust</div><div class="ex-meta"><span class="ex-sets">4×</span><span class="ex-reps">12–15</span><span class="eq-badge" style="color:#e8a02a">Barbell</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Upper back on bench, barbell across hip crease with pad. Full glute extension, 1 second hold. Strong glutes = protected ACLs.</div></div></div>
+      <div class="ex-row" data-id="wed-legext" data-sets="3" data-video="cable leg extension ankle cuff form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Leg Extension</div><div class="ex-flag" style="color:#2ab85a">⚠️ Knee: Moderate weight — control end range</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">15–20</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Ankle cuff on low cable. Moderate weight. Terminal extension creates tibial shear — control end range carefully.</div></div></div>
+      <div class="ex-row" data-id="wed-hipabd" data-sets="3" data-video="hip abduction cable exercise glute med form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Hip Abduction</div><div class="ex-flag" style="color:#e8562a">🔴 Mandatory — ACL stress reduction</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">20 ea</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Ankle cuff low cable. Glute med isolation. Directly reduces ACL stress by controlling knee valgus. Most important exercise for knee longevity.</div></div></div>
+      <div class="ex-row" data-id="wed-calf" data-sets="4" data-video="standing calf raise dumbbell form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Standing Calf Raise</div><div class="ex-meta"><span class="ex-sets">4×</span><span class="ex-reps">15–20</span><span class="eq-badge" style="color:#aaa">Dumbbells</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Full range — all the way down for full stretch at bottom. Calves contribute to knee stability.</div></div></div>
     </div>
   </div>
 
-  <!-- DAY 3: THURSDAY PUSH 2 -->
+  <!-- DAY 3 -->
+
   <div class="day-content" id="day-3">
-    <div class="day-hero">
-      <div class="day-label-big" style="color:#e8a02a">PUSH</div>
-      <div class="day-sublabel">Chest · Shoulders · Triceps (Variation) — Thursday</div>
-      <div class="day-focus" style="border-left:3px solid #e8a02a">Different angles and cable emphasis vs. Monday. More isolation. Anterior delt and lower pec focus. All shoulder safety rules still apply.</div>
-    </div>
-    <div class="day-stats">
-      <div class="stat-box"><div class="stat-val" style="color:#e8a02a">7</div><div class="stat-label">Exercises</div></div>
-      <div class="stat-box"><div class="stat-val" style="color:#e8a02a">55–70</div><div class="stat-label">Minutes</div></div>
-      <div class="stat-box"><div class="stat-val" style="color:#e8a02a">Hyper</div><div class="stat-label">Goal</div></div>
-    </div>
+    <div class="day-hero" style="padding-top:20px"><div class="day-label-big" style="color:#e8a02a">PUSH</div><div class="day-sublabel">Chest · Shoulders · Triceps (Variation) — Thursday</div><div class="day-focus" style="border-left:3px solid #e8a02a">Different angles vs. Monday. Cable emphasis. Anterior delt and lower pec focus. All shoulder rules still apply.</div></div>
+    <div class="day-stats"><div class="stat-box"><div class="stat-val" style="color:#e8a02a">7</div><div class="stat-label">Exercises</div></div><div class="stat-box"><div class="stat-val" style="color:#e8a02a">55–70</div><div class="stat-label">Minutes</div></div><div class="stat-box"><div class="stat-val" style="color:#e8a02a">Hyper</div><div class="stat-label">Goal</div></div></div>
     <div class="card-group">
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">DB Flat Press (Neutral Grip)</div><div class="ex-flag" style="color:#e8a02a">⚠️ Shoulder: No wide elbow flare</div><div class="ex-meta"><span class="ex-sets">4 sets</span><span class="ex-reps">8–10 reps</span><span class="eq-badge" style="color:#aaa">Dumbbells</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Shoulder-width grip, neutral or slight angle. NOT wide flared elbows — reduces AC joint stress significantly. Control the descent, press powerfully. This is your main horizontal press today.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Chest Fly (Mid Height)</div><div class="ex-meta"><span class="ex-sets">4 sets</span><span class="ex-reps">12–15 reps</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Cables at chest height, mid-pec focus. Slight forward lean. Squeeze hands together at peak. Slow eccentric — the cable maintains tension through the full arc unlike DBs.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Front Raise</div><div class="ex-flag" style="color:#e8a02a">⚠️ Shoulder: 80° max — don't go past shoulder height</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">12–15 reps</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Low pulley, raise to 80–90°. Anterior delt focus. Do NOT raise past shoulder height — this is where subacromial impingement occurs with your Type II acromion anatomy.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Incline Cable Chest Press</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">10–12 reps</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Set cables low, press upward at incline angle. Upper chest and anterior delt. Safer than barbell incline for AC joint — allows natural wrist and elbow tracking.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Tricep Dip (Upright Torso)</div><div class="ex-flag" style="color:#e8a02a">⚠️ Shoulder: Stop if any AC joint pain</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">8–12 reps</span><span class="eq-badge" style="color:#aaa">Dip Bar</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Upright torso (tricep-focused, not chest). Full extension at top. Stop immediately if AC joint pain — modify to bench dip or cable pushdown instead. Monitor carefully given your shoulder findings.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Single-Arm Cable Kickback</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">15 each</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Hinge forward, elbow pinned, extend arm back to full lockout. Cable maintains tension through full ROM unlike DB. Better tricep isolation than DB version.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Face Pull</div><div class="ex-flag" style="color:#e8562a">🔴 Mandatory — every session without exception</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">20–25 reps</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Same protocol as Monday. Rope at face height, pull to ears with external rotation. Never skip on push days — the pressing volume creates anterior dominance that this directly counteracts.</div></div></div>
+      <div class="ex-row" data-id="thu-dbflat" data-sets="4" data-video="dumbbell flat bench press neutral grip form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">DB Flat Press (Neutral Grip)</div><div class="ex-flag" style="color:#e8a02a">⚠️ Shoulder: No wide elbow flare</div><div class="ex-meta"><span class="ex-sets">4×</span><span class="ex-reps">8–10</span><span class="eq-badge" style="color:#aaa">Dumbbells</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Neutral grip, elbows at 45°. NOT wide flared — reduces AC joint stress. Control descent, press powerfully.</div></div></div>
+      <div class="ex-row" data-id="thu-cablefly-mid" data-sets="4" data-video="cable chest fly mid height form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Chest Fly (Mid Height)</div><div class="ex-meta"><span class="ex-sets">4×</span><span class="ex-reps">12–15</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Cables at chest height. Slight forward lean. Squeeze at peak. Slow eccentric.</div></div></div>
+      <div class="ex-row" data-id="thu-frontraise" data-sets="3" data-video="cable front raise anterior deltoid form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Front Raise</div><div class="ex-flag" style="color:#e8a02a">⚠️ Shoulder: 80° max elevation</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">12–15</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Low pulley, raise to 80–90° only. Do NOT go past shoulder height — impingement zone for Type II acromion.</div></div></div>
+      <div class="ex-row" data-id="thu-incline-cable" data-sets="3" data-video="cable incline chest press functional trainer form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Incline Cable Chest Press</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">10–12</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Cables low, press upward at incline angle. Upper chest and anterior delt. Safer than barbell incline for AC joint.</div></div></div>
+      <div class="ex-row" data-id="thu-dip" data-sets="3" data-video="tricep dip upright form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Tricep Dip (Upright Torso)</div><div class="ex-flag" style="color:#e8a02a">⚠️ Shoulder: Stop if AC joint pain</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">8–12</span><span class="eq-badge" style="color:#aaa">Dip Bar</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Upright torso. Full extension at top. If AC joint pain — substitute close-grip pushdowns or bench dip.</div></div></div>
+      <div class="ex-row" data-id="thu-kickback" data-sets="3" data-video="cable tricep kickback single arm form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Single-Arm Cable Kickback</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">15 ea</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Hinge forward, elbow pinned, extend to full lockout. Cable maintains tension through full ROM.</div></div></div>
+      <div class="ex-row" data-id="thu-facepull" data-sets="3" data-video="face pull exercise form rotator cuff tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Face Pull</div><div class="ex-flag" style="color:#e8562a">🔴 Mandatory — every session</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">20–25</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Same as Monday. Rope at face height, pull to ears with external rotation. Never skip on push days.</div></div></div>
     </div>
   </div>
 
-  <!-- DAY 4: FRIDAY PULL 2 -->
+  <!-- DAY 4 -->
+
   <div class="day-content" id="day-4">
-    <div class="day-hero">
-      <div class="day-label-big" style="color:#8a2ae8">PULL</div>
-      <div class="day-sublabel">Back · Biceps · Shoulder Rehab — Friday</div>
-      <div class="day-focus" style="border-left:3px solid #8a2ae8">Vertical pulling emphasis today. Dedicated shoulder rehab block at the end. This is your highest-volume rotator cuff day of the week.</div>
-    </div>
-    <div class="day-stats">
-      <div class="stat-box"><div class="stat-val" style="color:#8a2ae8">7</div><div class="stat-label">Exercises</div></div>
-      <div class="stat-box"><div class="stat-val" style="color:#8a2ae8">55–70</div><div class="stat-label">Minutes</div></div>
-      <div class="stat-box"><div class="stat-val" style="color:#8a2ae8">Hyper</div><div class="stat-label">Goal</div></div>
-    </div>
+    <div class="day-hero" style="padding-top:20px"><div class="day-label-big" style="color:#8a2ae8">PULL</div><div class="day-sublabel">Back · Biceps · Shoulder Rehab — Friday</div><div class="day-focus" style="border-left:3px solid #8a2ae8">Vertical pulling emphasis. Dedicated shoulder rehab block at end. Highest-volume rotator cuff day of the week.</div></div>
+    <div class="day-stats"><div class="stat-box"><div class="stat-val" style="color:#8a2ae8">7</div><div class="stat-label">Exercises</div></div><div class="stat-box"><div class="stat-val" style="color:#8a2ae8">55–70</div><div class="stat-label">Minutes</div></div><div class="stat-box"><div class="stat-val" style="color:#8a2ae8">Hyper</div><div class="stat-label">Goal</div></div></div>
     <div class="card-group">
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Pullover</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">15 reps</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">High pulley, straight arms, pull arc down to hips. Lat warm-up and mind-muscle connection. Keeps shoulder in safe range of motion for warm-up.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Close-Grip Lat Pulldown</div><div class="ex-flag" style="color:#e8a02a">⚠️ Shoulder: Front of head ONLY — never behind neck</div><div class="ex-meta"><span class="ex-sets">4 sets</span><span class="ex-reps">10–12 reps</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Neutral/close grip attachment. Pull to upper chest. Keep chest tall and lean back slightly. Behind-the-neck pulldowns are permanently off limits with your acromion anatomy — they combine extreme shoulder positions that create major impingement risk.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Single-Arm Rotating Cable Row</div><div class="ex-meta"><span class="ex-sets">4 sets</span><span class="ex-reps">10–12 each</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Allow torso to rotate slightly with each rep. Trains rotational pulling strength. Great for athletic carryover and addressing left/right imbalances from surgery history.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Barbell Deadlift</div><div class="ex-flag" style="color:#2ab85a">⚠️ Knee: Bar close to shins, knee tracks over toes</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">5–6 reps</span><span class="eq-badge" style="color:#e8a02a">Barbell</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Conventional stance. Your heaviest movement of the week. Keep bar close to shins, neutral spine. Right knee — ensure tracking over toes at setup. This is a strength day — keep reps low and weight controlled.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Incline DB Curl</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">10–12 reps</span><span class="eq-badge" style="color:#aaa">Dumbbells</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Seated on incline bench, arms hang back behind body — maximum bicep long head stretch at bottom. Curl slowly. Excellent hypertrophy stimulus from the stretched position.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Prone Y-T-W Raises</div><div class="ex-flag" style="color:#e8562a">🔴 Mandatory — scapular stability rehab (3–5 lbs MAX)</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">12 each position</span><span class="eq-badge" style="color:#aaa">Dumbbells (very light)</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Lie face-down on incline bench. Raise arms in Y shape, T shape, then W shape. 3–5 lbs maximum. Trains lower trap, mid trap, and rhomboids. Critical for scapular stability which directly affects your subacromial space.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Side-Lying ER + Band Pull-Apart (Superset)</div><div class="ex-flag" style="color:#e8562a">🔴 Mandatory — highest volume rotator cuff day</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">15 each</span><span class="eq-badge" style="color:#aaa">Dumbbells / Band</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Superset: Side-lying external rotation (5–10 lb) immediately followed by band pull-apart. This 10-minute block is the most important shoulder investment in your weekly program. Directly addresses the tendinosis and bursitis findings on your MRI.</div></div></div>
+      <div class="ex-row" data-id="fri-pullover" data-sets="3" data-video="cable pullover lat form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Pullover</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">15</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">High pulley, straight arms, pull arc to hips. Lat warm-up. Safe ROM for shoulder.</div></div></div>
+      <div class="ex-row" data-id="fri-pulldown" data-sets="4" data-video="close grip lat pulldown neutral grip form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Close-Grip Lat Pulldown</div><div class="ex-flag" style="color:#e8a02a">⚠️ Shoulder: Front only — never behind neck</div><div class="ex-meta"><span class="ex-sets">4×</span><span class="ex-reps">10–12</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Neutral/close grip. Pull to upper chest, chest tall. Behind-the-neck permanently off limits with your acromion anatomy.</div></div></div>
+      <div class="ex-row" data-id="fri-rotrow" data-sets="4" data-video="single arm cable row rotating torso form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Single-Arm Rotating Cable Row</div><div class="ex-meta"><span class="ex-sets">4×</span><span class="ex-reps">10–12 ea</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Allow slight torso rotation. Trains rotational pulling strength. Addresses left/right imbalances.</div></div></div>
+      <div class="ex-row" data-id="fri-deadlift" data-sets="3" data-video="conventional deadlift form tutorial barbell" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Barbell Deadlift</div><div class="ex-flag" style="color:#2ab85a">⚠️ Knee: Bar close to shins, track over toes</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">5–6</span><span class="eq-badge" style="color:#e8a02a">Barbell</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Heaviest movement of the week. Bar close to shins, neutral spine. Right knee tracks over toes at setup.</div></div></div>
+      <div class="ex-row" data-id="fri-inclinecurl" data-sets="3" data-video="incline dumbbell curl bicep form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Incline DB Curl</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">10–12</span><span class="eq-badge" style="color:#aaa">Dumbbells</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Incline bench, arms hang back — maximum bicep long head stretch at bottom. Curl slowly.</div></div></div>
+      <div class="ex-row" data-id="fri-ytw" data-sets="3" data-video="prone YTW raises lower trap scapular stability tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Prone Y-T-W Raises</div><div class="ex-flag" style="color:#e8562a">🔴 Mandatory — scapular stability (3–5 lbs MAX)</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">12 ea position</span><span class="eq-badge" style="color:#aaa">Dumbbells</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Face-down on incline bench. Y, T, and W shapes. 3–5 lbs MAX. Trains lower trap, mid trap, rhomboids. Critical for scapular stability.</div></div></div>
+      <div class="ex-row" data-id="fri-erpull" data-sets="3" data-video="band pull apart exercise shoulder rehab tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Side-Lying ER + Band Pull-Apart</div><div class="ex-flag" style="color:#e8562a">🔴 Mandatory — highest volume rotator cuff day</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">15 ea</span><span class="eq-badge" style="color:#aaa">DB / Band</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Superset: Side-lying ER (5–10 lb) + band pull-apart. Most important shoulder block of the week. Directly addresses MRI findings.</div></div></div>
     </div>
   </div>
 
-  <!-- DAY 5: SATURDAY FULL BODY -->
+  <!-- DAY 5 -->
+
   <div class="day-content" id="day-5">
-    <div class="day-hero">
-      <div class="day-label-big" style="color:#e82a7a">FULL BODY</div>
-      <div class="day-sublabel">Power · Functional · Zone 2 Cardio — Saturday</div>
-      <div class="day-focus" style="border-left:3px solid #e82a7a">Athletic movements, kettlebell work, core, and Zone 2 cardio. Lower intensity than Mon–Fri. The Zone 2 block directly targets your elevated triglycerides and low HDL from bloodwork.</div>
-    </div>
-    <div class="day-stats">
-      <div class="stat-box"><div class="stat-val" style="color:#e82a7a">7</div><div class="stat-label">Exercises</div></div>
-      <div class="stat-box"><div class="stat-val" style="color:#e82a7a">75–90</div><div class="stat-label">Minutes</div></div>
-      <div class="stat-box"><div class="stat-val" style="color:#e82a7a">Power</div><div class="stat-label">Goal</div></div>
-    </div>
+    <div class="day-hero" style="padding-top:20px"><div class="day-label-big" style="color:#e82a7a">FULL BODY</div><div class="day-sublabel">Power · Functional · Zone 2 — Saturday</div><div class="day-focus" style="border-left:3px solid #e82a7a">Athletic movements, kettlebells, core, Zone 2. Zone 2 block directly targets elevated triglycerides and low HDL from bloodwork.</div></div>
+    <div class="day-stats"><div class="stat-box"><div class="stat-val" style="color:#e82a7a">7</div><div class="stat-label">Exercises</div></div><div class="stat-box"><div class="stat-val" style="color:#e82a7a">75–90</div><div class="stat-label">Minutes</div></div><div class="stat-box"><div class="stat-val" style="color:#e82a7a">Power</div><div class="stat-label">Goal</div></div></div>
     <div class="card-group">
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Zone 2 Incline Walk</div><div class="ex-flag" style="color:#2ab85a">⚠️ Knee: Incline walk only — no running</div><div class="ex-meta"><span class="ex-sets">1 set</span><span class="ex-reps">30–45 min</span><span class="eq-badge" style="color:#2ab85a">Treadmill</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">3.5–4.5 mph, 8–12% incline. Heart rate 130–145 bpm the entire time. This is your most important cardiovascular work — directly lowers triglycerides and raises HDL. Treat it as seriously as any lifting session. Do not skip this block.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Kettlebell Swing</div><div class="ex-flag" style="color:#2ab85a">⚠️ Knee: Hip hinge pattern only — not a squat</div><div class="ex-meta"><span class="ex-sets">4 sets</span><span class="ex-reps">15–20 reps</span><span class="eq-badge" style="color:#e82a7a">Kettlebell (25–30 lb)</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Hip hinge power movement. Explosive hip drive, not a squat motion. Builds posterior chain power and cardiovascular conditioning simultaneously. Right knee — maintain the hinge pattern and avoid any deep squat position in the swing.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Goblet Squat</div><div class="ex-flag" style="color:#2ab85a">⚠️ Knee: Drive knees out, controlled 3-second descent</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">15 reps</span><span class="eq-badge" style="color:#e82a7a">Kettlebell (25–30 lb)</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Hold KB at chest. Controlled descent (3 seconds), drive knees out at all times. Light-to-moderate — this reinforces the squat pattern safely with limited load on right knee. Not a max effort day.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Woodchop (Rotational)</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">12–15 each</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">High-to-low diagonal chop. Trains rotational core power. Shoulder stays in a safe plane — no overhead position involved. Great athletic carryover movement.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Ab Wheel Rollout</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">8–12 reps</span><span class="eq-badge" style="color:#888">Ab Wheel</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">From knees. Roll out to full extension, return without hips dropping. One of the best anterior core exercises for spinal stability. Progress to standing rollouts over time as strength increases.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Farmer's Carry</div><div class="ex-meta"><span class="ex-sets">3 sets</span><span class="ex-reps">40 meters</span><span class="eq-badge" style="color:#aaa">Dumbbells (50–70 lb)</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Heavy DBs in each hand, walk 40m tall. Trains grip, traps, core stability, and cardiovascular conditioning simultaneously. One of the most underrated longevity exercises — directly carries over to real-world strength.</div></div></div>
-      <div class="ex-row" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Suitcase Carry (Unilateral)</div><div class="ex-meta"><span class="ex-sets">2 sets</span><span class="ex-reps">20 meters each side</span><span class="eq-badge" style="color:#e82a7a">Kettlebell</span></div><div class="expand-panel" style="display:none"><div class="expand-label">Coaching Notes</div><div class="expand-text">Single KB in one hand, walk tall without leaning. Core works extremely hard to prevent lateral lean. Trains quadratus lumborum and addresses left/right imbalances from your surgery history. Great finisher.</div></div></div>
+      <div class="ex-row" data-id="sat-z2" data-sets="1" data-video="zone 2 cardio treadmill incline walk heart rate tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Zone 2 Incline Walk</div><div class="ex-flag" style="color:#2ab85a">⚠️ Knee: Incline walk only — no running</div><div class="ex-meta"><span class="ex-sets">1×</span><span class="ex-reps">30–45 min</span><span class="eq-badge" style="color:#2ab85a">Treadmill</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">3.5–4.5 mph, 8–12% incline. HR 130–145 bpm entire time. Directly lowers triglycerides and raises HDL. Treat as seriously as lifting.</div></div></div>
+      <div class="ex-row" data-id="sat-kbswing" data-sets="4" data-video="kettlebell swing hip hinge form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Kettlebell Swing</div><div class="ex-flag" style="color:#2ab85a">⚠️ Knee: Hip hinge only — not a squat</div><div class="ex-meta"><span class="ex-sets">4×</span><span class="ex-reps">15–20</span><span class="eq-badge" style="color:#e82a7a">KB 25–30 lb</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Explosive hip drive, NOT a squat. Posterior chain power + conditioning. Maintain hinge to protect right knee.</div></div></div>
+      <div class="ex-row" data-id="sat-goblet" data-sets="3" data-video="goblet squat kettlebell form tutorial knees out" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Goblet Squat</div><div class="ex-flag" style="color:#2ab85a">⚠️ Knee: Knees out, 3-second descent</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">15</span><span class="eq-badge" style="color:#e82a7a">KB 25–30 lb</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Hold KB at chest. 3-second controlled descent, knees out. Reinforces squat pattern safely.</div></div></div>
+      <div class="ex-row" data-id="sat-woodchop" data-sets="3" data-video="cable woodchop rotational core exercise form tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Cable Woodchop (Rotational)</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">12–15 ea</span><span class="eq-badge" style="color:#2a8ae8">FM-6 Cable</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">High-to-low diagonal chop. Rotational core power. Shoulder in safe plane — no overhead. Great athletic carryover.</div></div></div>
+      <div class="ex-row" data-id="sat-abwheel" data-sets="3" data-video="ab wheel rollout form tutorial core" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Ab Wheel Rollout</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">8–12</span><span class="eq-badge" style="color:#888">Ab Wheel</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">From knees. Roll to full extension, return without hips dropping. Progress to standing rollouts over time.</div></div></div>
+      <div class="ex-row" data-id="sat-farmers" data-sets="3" data-video="farmers carry dumbbell form tutorial grip strength" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Farmer's Carry</div><div class="ex-meta"><span class="ex-sets">3×</span><span class="ex-reps">40 meters</span><span class="eq-badge" style="color:#aaa">DB 50–70 lb</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Heavy DBs, walk 40m tall. Grip, traps, core, conditioning simultaneously. Most underrated longevity exercise.</div></div></div>
+      <div class="ex-row" data-id="sat-suitcase" data-sets="2" data-video="suitcase carry unilateral core stability tutorial" onclick="toggleRow(this)"><span class="chevron">›</span><div class="ex-name">Suitcase Carry (Unilateral)</div><div class="ex-meta"><span class="ex-sets">2×</span><span class="ex-reps">20m ea side</span><span class="eq-badge" style="color:#e82a7a">Kettlebell</span></div><div class="expand-panel"><div class="expand-label">Coaching Notes</div><div class="expand-text">Single KB, walk tall without leaning. Trains quadratus lumborum, addresses left/right imbalances from surgery history.</div></div></div>
     </div>
   </div>
 
-  <!-- RULES -->
   <div class="rules-box">
     <div class="rules-title">Program-Wide Rules</div>
     <div class="rules-grid">
-      <div>→ No overhead pressing — ever</div>
-      <div>→ No upright rows — ever</div>
-      <div>→ No behind-the-neck movements</div>
-      <div>→ No wide-grip barbell bench</div>
-      <div>→ Face pulls every single session</div>
-      <div>→ Unilateral legs over bilateral</div>
-      <div>→ Right knee: always track over toes</div>
-      <div>→ Left hamstring: respect graft limits</div>
-      <div>→ Add weight when top rep range is easy</div>
-      <div>→ Rest 60–90s hypertrophy / 2–3min strength</div>
+      <div>→ No overhead pressing — ever</div><div>→ No upright rows — ever</div>
+      <div>→ No behind-the-neck movements</div><div>→ No wide-grip barbell bench</div>
+      <div>→ Face pulls every session</div><div>→ Unilateral legs over bilateral</div>
+      <div>→ Right knee: track over toes</div><div>→ Left hamstring: respect graft limits</div>
+      <div>→ Add weight when top rep is easy</div><div>→ Rest 60–90s hyper / 2–3min strength</div>
     </div>
   </div>
+</div>
 
-</div><!-- end workout page -->
+<!-- ══════════════════════════════════════
+     LOG PAGE
+══════════════════════════════════════ -->
+
+<div id="page-logpage" class="page" style="padding-top:0">
+  <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:8px">
+    <div>
+      <div class="page-title">Training Log</div>
+      <div class="page-sub">All saved workout entries</div>
+    </div>
+    <button class="clear-btn" onclick="clearAllLogs()">Clear All</button>
+  </div>
+  <div id="log-page-content">
+    <div class="log-empty">No entries yet. Log your first workout!</div>
+  </div>
+</div>
 
 <script>
-  function showPage(name) {
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.main-tab').forEach(t => t.classList.remove('active'));
-    document.getElementById('page-' + name).classList.add('active');
-    event.currentTarget.classList.add('active');
-  }
+// ── PAGE & DAY NAVIGATION ──────────────────────────────
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.main-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  el.classList.add('active');
+  if (name === 'logpage') renderLogPage();
+}
 
-  function showDay(index) {
-    document.querySelectorAll('.day-content').forEach(d => d.classList.remove('active'));
-    document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
-    document.getElementById('day-' + index).classList.add('active');
-    document.querySelectorAll('.day-tab')[index].classList.add('active');
-    // Close all expanded rows when switching days
-    document.querySelectorAll('.expand-panel').forEach(p => p.style.display = 'none');
-    document.querySelectorAll('.ex-row, .supp-row').forEach(r => r.classList.remove('open'));
-    document.querySelectorAll('.chevron').forEach(c => c.style.transform = 'none');
-  }
+function showDay(index, el) {
+  document.querySelectorAll('.day-content').forEach(d => d.classList.remove('active'));
+  document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('day-' + index).classList.add('active');
+  el.classList.add('active');
+  closeAllRows();
+}
 
-  function toggleRow(row) {
-    const panel = row.querySelector('.expand-panel');
-    const chevron = row.querySelector('.chevron');
-    const isOpen = row.classList.contains('open');
-    if (isOpen) {
-      panel.style.display = 'none';
-      row.classList.remove('open');
-      chevron.style.transform = 'none';
-    } else {
-      panel.style.display = 'block';
-      row.classList.add('open');
-      chevron.style.transform = 'rotate(90deg)';
+function closeAllRows() {
+  document.querySelectorAll('.ex-row, .supp-row').forEach(r => {
+    r.classList.remove('open');
+    var p = r.querySelector('.expand-panel');
+    if (p) p.style.display = 'none';
+    var c = r.querySelector('.chevron');
+    if (c) c.style.transform = 'translateY(-50%)';
+    var vs = r.querySelector('.video-section');
+    if (vs) vs.remove();
+    var ls = r.querySelector('.log-section');
+    if (ls) ls.remove();
+  });
+}
+
+// ── ROW TOGGLE ─────────────────────────────────────────
+function toggleRow(row) {
+  var panel = row.querySelector('.expand-panel');
+  var chevron = row.querySelector('.chevron');
+  var isOpen = row.classList.contains('open');
+
+  if (isOpen) {
+    panel.style.display = 'none';
+    row.classList.remove('open');
+    chevron.style.transform = 'translateY(-50%)';
+    var vs = panel.querySelector('.video-section');
+    if (vs) vs.remove();
+    var ls = panel.querySelector('.log-section');
+    if (ls) ls.remove();
+  } else {
+    panel.style.display = 'block';
+    row.classList.add('open');
+    chevron.style.transform = 'translateY(-50%) rotate(90deg)';
+
+    // YouTube button
+    var query = row.getAttribute('data-video');
+    if (query && !panel.querySelector('.video-section')) {
+      var searchUrl = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query);
+      var vs = document.createElement('div');
+      vs.className = 'video-section';
+      vs.innerHTML =
+        '<a class="video-btn" href="' + searchUrl + '" target="_blank" onclick="event.stopPropagation()">' +
+          '<div class="video-btn-icon">▶️</div>' +
+          '<div class="video-btn-text">' +
+            '<div class="video-btn-title">Watch Demo on YouTube</div>' +
+            '<div class="video-btn-sub">' + query.replace(/form tutorial|tutorial/gi,'').trim() + '</div>' +
+          '</div>' +
+          '<div style="margin-left:auto;font-size:12px;color:#444">→</div>' +
+        '</a>';
+      panel.appendChild(vs);
+    }
+
+    // Weight log (only for exercise rows with data-id)
+    var exId = row.getAttribute('data-id');
+    var numSets = parseInt(row.getAttribute('data-sets')) || 3;
+    if (exId && !panel.querySelector('.log-section')) {
+      injectLogSection(panel, exId, numSets, row);
     }
   }
+}
+
+// ── INJECT LOG SECTION ─────────────────────────────────
+function injectLogSection(panel, exId, numSets, row) {
+  var ls = document.createElement('div');
+  ls.className = 'log-section';
+
+  // Build set rows
+  var setRowsHtml = '<div class="col-headers"><div></div><div class="set-input-label">WEIGHT (lbs)</div><div class="set-input-label">REPS</div></div><div class="sets-grid">';
+  for (var i = 1; i <= numSets; i++) {
+    setRowsHtml +=
+      '<div class="set-row">' +
+        '<div class="set-label">S' + i + '</div>' +
+        '<input class="set-input weight-input" type="number" inputmode="decimal" placeholder="lbs" pattern="[0-9]*" data-set="' + i + '">' +
+        '<input class="set-input reps-input" type="number" inputmode="numeric" placeholder="reps" pattern="[0-9]*" data-set="' + i + '">' +
+      '</div>';
+  }
+  setRowsHtml += '</div>';
+
+  ls.innerHTML =
+    '<div class="log-title">📝 Log This Session</div>' +
+    setRowsHtml +
+    '<textarea class="notes-input" placeholder="Notes (e.g. felt strong, right knee was tight...)"></textarea>' +
+
+```
+'<button class="save-btn" onclick="saveLog(\'' + exId + '\', this)">Save Entry</button>' +
+'<div class="save-confirm">✓ Saved!</div>' +
+'<div class="history-section">' +
+  '<div class="history-title">Previous Sessions</div>' +
+  '<div class="history-entries" id="hist-' + exId + '"></div>' +
+'</div>';
+```
+
+panel.appendChild(ls);
+
+// Prevent tapping inputs from closing row
+ls.addEventListener(‘click’, function(e) { e.stopPropagation(); });
+
+// Load history
+renderHistory(exId);
+
+// Show last logged summary on the row itself
+updateLastLogged(exId, row);
+}
+
+// ── SAVE LOG ───────────────────────────────────────────
+function saveLog(exId, btn) {
+var ls = btn.closest(’.log-section’);
+var weightInputs = ls.querySelectorAll(’.weight-input’);
+var repsInputs = ls.querySelectorAll(’.reps-input’);
+var notes = ls.querySelector(’.notes-input’).value.trim();
+
+var sets = [];
+weightInputs.forEach(function(inp, i) {
+var w = inp.value.trim();
+var r = repsInputs[i].value.trim();
+if (w || r) {
+sets.push({ set: i + 1, weight: w || ‘—’, reps: r || ‘—’ });
+}
+});
+
+if (sets.length === 0) {
+btn.textContent = ‘Enter at least one set’;
+setTimeout(function() { btn.textContent = ‘Save Entry’; }, 1500);
+return;
+}
+
+var entry = {
+date: new Date().toLocaleDateString(‘en-US’, { weekday: ‘short’, month: ‘short’, day: ‘numeric’, year: ‘numeric’ }),
+ts: Date.now(),
+sets: sets,
+notes: notes
+};
+
+var key = ‘workout_log_’ + exId;
+var existing = [];
+try { existing = JSON.parse(localStorage.getItem(key)) || []; } catch(e) {}
+existing.unshift(entry);
+if (existing.length > 20) existing = existing.slice(0, 20); // keep last 20
+localStorage.setItem(key, JSON.stringify(existing));
+
+// Clear inputs
+weightInputs.forEach(function(inp) { inp.value = ‘’; });
+repsInputs.forEach(function(inp) { inp.value = ‘’; });
+ls.querySelector(’.notes-input’).value = ‘’;
+
+// Show confirm
+var confirm = ls.querySelector(’.save-confirm’);
+confirm.style.display = ‘block’;
+setTimeout(function() { confirm.style.display = ‘none’; }, 2000);
+
+// Re-render history
+renderHistory(exId);
+
+// Update last logged badge
+var row = ls.closest(’.ex-row’);
+if (row) updateLastLogged(exId, row);
+}
+
+// ── RENDER HISTORY ─────────────────────────────────────
+function renderHistory(exId) {
+var container = document.getElementById(‘hist-’ + exId);
+if (!container) return;
+var key = ‘workout_log_’ + exId;
+var entries = [];
+try { entries = JSON.parse(localStorage.getItem(key)) || []; } catch(e) {}
+
+if (entries.length === 0) {
+container.innerHTML = ‘<div class="history-empty">No previous sessions yet.</div>’;
+return;
+}
+
+var html = ‘’;
+var shown = Math.min(entries.length, 3);
+for (var i = 0; i < shown; i++) {
+var e = entries[i];
+var setsHtml = e.sets.map(function(s) {
+return ‘<span class="history-set">S’ + s.set + ‘: ’ + s.weight + ’ × ’ + s.reps + ‘</span>’;
+}).join(’’);
+html +=
+‘<div class="history-entry">’ +
+‘<div class="history-date">’ + e.date + ‘</div>’ +
+‘<div class="history-sets">’ + setsHtml + ‘</div>’ +
+(e.notes ? ‘<div class="history-notes">’ + e.notes + ‘</div>’ : ‘’) +
+‘</div>’;
+}
+if (entries.length > 3) {
+html += ‘<div class="history-more" onclick="showAllHistory(\'' + exId + '\', this)">+ ’ + (entries.length - 3) + ’ more sessions</div>’;
+}
+container.innerHTML = html;
+}
+
+function showAllHistory(exId, el) {
+var key = ‘workout_log_’ + exId;
+var entries = [];
+try { entries = JSON.parse(localStorage.getItem(key)) || []; } catch(e) {}
+var container = el.parentNode;
+var html = ‘’;
+entries.forEach(function(e) {
+var setsHtml = e.sets.map(function(s) {
+return ‘<span class="history-set">S’ + s.set + ‘: ’ + s.weight + ’ × ’ + s.reps + ‘</span>’;
+}).join(’’);
+html +=
+‘<div class="history-entry">’ +
+‘<div class="history-date">’ + e.date + ‘</div>’ +
+‘<div class="history-sets">’ + setsHtml + ‘</div>’ +
+(e.notes ? ‘<div class="history-notes">’ + e.notes + ‘</div>’ : ‘’) +
+‘</div>’;
+});
+container.innerHTML = html;
+}
+
+// ── LAST LOGGED BADGE ──────────────────────────────────
+function updateLastLogged(exId, row) {
+var key = ‘workout_log_’ + exId;
+var entries = [];
+try { entries = JSON.parse(localStorage.getItem(key)) || []; } catch(e) {}
+var existing = row.querySelector(’.last-logged’);
+if (existing) existing.remove();
+if (entries.length > 0) {
+var last = entries[0];
+var setsText = last.sets.map(function(s) { return s.weight + ‘×’ + s.reps; }).join(’ · ‘);
+var badge = document.createElement(‘div’);
+badge.className = ‘last-logged’;
+badge.textContent = ‘↑ Last: ’ + setsText + ’ (’ + last.date + ‘)’;
+row.querySelector(’.ex-meta’).insertAdjacentElement(‘afterend’, badge);
+}
+}
+
+// ── LOAD ALL LAST-LOGGED BADGES ON STARTUP ─────────────
+function loadAllBadges() {
+document.querySelectorAll(’.ex-row[data-id]’).forEach(function(row) {
+updateLastLogged(row.getAttribute(‘data-id’), row);
+});
+}
+
+// ── LOG PAGE RENDER ────────────────────────────────────
+function renderLogPage() {
+var allEntries = [];
+// Collect all exercise IDs
+document.querySelectorAll(’.ex-row[data-id]’).forEach(function(row) {
+var exId = row.getAttribute(‘data-id’);
+var exName = row.querySelector(’.ex-name’).textContent;
+var key = ‘workout_log_’ + exId;
+var entries = [];
+try { entries = JSON.parse(localStorage.getItem(key)) || []; } catch(e) {}
+entries.forEach(function(e) {
+allEntries.push({ exId: exId, exName: exName, entry: e });
+});
+});
+
+// Sort by timestamp descending
+allEntries.sort(function(a, b) { return b.entry.ts - a.entry.ts; });
+
+var container = document.getElementById(‘log-page-content’);
+if (allEntries.length === 0) {
+container.innerHTML = ‘<div class="log-empty">No entries yet.<br>Log your first workout by tapping an exercise!</div>’;
+return;
+}
+
+// Group by date
+var byDate = {};
+allEntries.forEach(function(item) {
+var d = item.entry.date;
+if (!byDate[d]) byDate[d] = [];
+byDate[d].push(item);
+});
+
+var html = ‘’;
+Object.keys(byDate).forEach(function(date) {
+html += ‘<div class="log-page-entry"><div class="log-page-date">’ + date + ‘</div>’;
+byDate[date].forEach(function(item) {
+var setsHtml = item.entry.sets.map(function(s) {
+return ‘<span class="log-page-set">S’ + s.set + ‘: ’ + s.weight + ’ × ’ + s.reps + ‘</span>’;
+}).join(’’);
+html +=
+‘<div class="log-page-ex">’ +
+‘<div class="log-page-ex-name">’ + item.exName + ‘</div>’ +
+‘<div class="log-page-sets">’ + setsHtml + ‘</div>’ +
+(item.entry.notes ? ‘<div class="log-page-note">’ + item.entry.notes + ‘</div>’ : ‘’) +
+‘</div>’;
+});
+html += ‘</div>’;
+});
+container.innerHTML = html;
+}
+
+function clearAllLogs() {
+if (!confirm(‘Clear all workout log data? This cannot be undone.’)) return;
+var keys = Object.keys(localStorage).filter(function(k) { return k.startsWith(‘workout_log_’); });
+keys.forEach(function(k) { localStorage.removeItem(k); });
+document.querySelectorAll(’.last-logged’).forEach(function(el) { el.remove(); });
+renderLogPage();
+}
+
+// ── INIT ───────────────────────────────────────────────
+loadAllBadges();
+
+// ── SUPPLEMENT CHECK SYSTEM ────────────────────────────
+var TOTAL_SUPPS = 15;
+
+function getTodayKey() {
+var d = new Date();
+return ‘supp_check_’ + d.getFullYear() + ‘*’ + (d.getMonth()+1) + ’*’ + d.getDate();
+}
+
+function getChecked() {
+try { return JSON.parse(localStorage.getItem(getTodayKey())) || {}; } catch(e) { return {}; }
+}
+
+function saveChecked(obj) {
+localStorage.setItem(getTodayKey(), JSON.stringify(obj));
+}
+
+function toggleCheck(e, btn, suppId) {
+e.stopPropagation();
+var checked = getChecked();
+var row = btn.closest(’.supp-row’);
+if (checked[suppId]) {
+delete checked[suppId];
+btn.classList.remove(‘checked’);
+row.classList.remove(‘taken’);
+} else {
+checked[suppId] = true;
+btn.classList.add(‘checked’);
+row.classList.add(‘taken’);
+}
+saveChecked(checked);
+updateProgress();
+}
+
+function updateProgress() {
+var checked = getChecked();
+var count = Object.keys(checked).length;
+var pct = Math.round((count / TOTAL_SUPPS) * 100);
+var fill = document.getElementById(‘progress-fill’);
+var text = document.getElementById(‘progress-text’);
+if (fill) fill.style.width = pct + ‘%’;
+if (text) text.textContent = count + ’ / ’ + TOTAL_SUPPS + ’ taken today’;
+if (fill) {
+fill.style.background = count === TOTAL_SUPPS ? ‘#e8562a’ : ‘var(–green)’;
+}
+}
+
+function resetDay() {
+if (!confirm(‘Reset all supplement checks for today?’)) return;
+localStorage.removeItem(getTodayKey());
+document.querySelectorAll(’.check-btn’).forEach(function(btn) { btn.classList.remove(‘checked’); });
+document.querySelectorAll(’.supp-row’).forEach(function(r) { r.classList.remove(‘taken’); });
+updateProgress();
+}
+
+function loadCheckState() {
+var checked = getChecked();
+Object.keys(checked).forEach(function(id) {
+var row = document.querySelector(’[data-supp-id=”’ + id + ‘”]’);
+if (row) {
+var btn = row.querySelector(’.check-btn’);
+if (btn) btn.classList.add(‘checked’);
+row.classList.add(‘taken’);
+}
+});
+updateProgress();
+}
+
+// Auto-clear old days (keep only last 7)
+function pruneOldChecks() {
+var keys = Object.keys(localStorage).filter(function(k) { return k.startsWith(‘supp_check_’); });
+keys.sort();
+while (keys.length > 7) { localStorage.removeItem(keys.shift()); }
+}
+
+pruneOldChecks();
+loadCheckState();
+
 </script>
 </body>
 </html>
